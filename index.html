@@ -1,386 +1,482 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>தேங்காய் கணக்கு</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans Tamil & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans Tamil"', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        coconut: {
-                            50: '#f4f9f4',
-                            100: '#e3f1e4',
-                            200: '#c7e3c9',
-                            300: '#9dce9f',
-                            400: '#6db071',
-                            500: '#49934d',
-                            600: '#357739',
-                            700: '#2b5f2f',
-                            800: '#244c27',
-                            900: '#1f3f22',
-                        },
-                        cream: '#fbfaf5',
-                        bark: '#5c4033'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #fbfaf5;
-            color: #1f2937;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Custom scrollbar for better mobile/desktop feel */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        /* Toast animation */
-        @keyframes slideUp {
-            from { transform: translate(-50%, 100%); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
-        .toast-animate {
-            animation: slideUp 0.25s ease-out forwards;
-        }
-        /* Smooth fade for modals */
-        .modal-backdrop {
-            background-color: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(2px);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>தேங்காய் கணக்கு</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Tamil & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Tamil"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            palm: {
+              50: '#f3f9f3',
+              100: '#e2f1e3',
+              200: '#c5e2c7',
+              300: '#98cc9c',
+              400: '#66ae6b',
+              500: '#429148',
+              600: '#307436',
+              700: '#275c2c',
+              800: '#214a25',
+              900: '#1c3d20',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8f7f2;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 100%); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-show {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    .modal-bg {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans pb-20 md:pb-8">
+<body class="min-h-screen flex flex-col font-sans pb-16">
 
-    <!-- Top App Header -->
-    <header class="bg-coconut-800 text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-coconut-600/80 border border-coconut-500/50 flex items-center justify-center text-2xl shadow-inner">
-                    🥥
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-wide">தேங்காய் கணக்கு</h1>
-                </div>
+  <!-- ===================== HEADER ===================== -->
+  <header class="bg-palm-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-palm-600/80 border border-palm-500/50 flex items-center justify-center text-xl shadow-inner">
+          🥥
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-wide">தேங்காய் கணக்கு</h1>
+      </div>
+      <div class="text-[11px] sm:text-xs font-semibold text-palm-100 bg-palm-900/50 px-2.5 py-1 rounded-lg border border-palm-700/60" id="headerDateBadge">
+        இன்று
+      </div>
+    </div>
+
+    <!-- Date Selector Bar -->
+    <div class="bg-palm-900/65 border-t border-palm-700/60">
+      <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          id="prevDayBtn"
+          class="w-10 h-10 flex items-center justify-center rounded-xl bg-palm-800 hover:bg-palm-700 active:scale-95 text-white border border-palm-600/60 transition font-bold text-lg"
+          title="முந்தைய நாள்"
+          aria-label="முந்தைய நாள்"
+        >
+          ◀
+        </button>
+
+        <div class="flex-1 flex items-center justify-center gap-2 min-w-0">
+          <input
+            type="date"
+            id="dateInput"
+            class="h-10 w-full max-w-[175px] px-2.5 rounded-xl bg-white text-palm-900 font-bold text-sm text-center border-2 border-palm-300 focus:outline-none focus:border-amber-400 cursor-pointer"
+          />
+          <button
+            type="button"
+            id="todayBtn"
+            class="h-10 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap"
+          >
+            இன்று
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="nextDayBtn"
+          class="w-10 h-10 flex items-center justify-center rounded-xl bg-palm-800 hover:bg-palm-700 active:scale-95 text-white border border-palm-600/60 transition font-bold text-lg"
+          title="அடுத்த நாள்"
+          aria-label="அடுத்த நாள்"
+        >
+          ▶
+        </button>
+      </div>
+      <div class="bg-palm-900/90 text-center py-1 text-[11px] text-palm-100 font-medium" id="displayTamilDate">
+        தேதி ஏற்றப்படுகிறது...
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm">
+      <div class="max-w-3xl mx-auto flex">
+        <button
+          type="button"
+          data-tab="entry"
+          class="nav-tab flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-palm-700 text-palm-800 bg-palm-50/60 transition"
+        >
+          📝 கணக்கு
+        </button>
+        <button
+          type="button"
+          data-tab="summary"
+          class="nav-tab flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition"
+        >
+          📊 சுருக்கம்
+        </button>
+        <button
+          type="button"
+          data-tab="settings"
+          class="nav-tab flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition"
+        >
+          ⚙️ அமைப்பு
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-4 flex-1">
+
+    <!-- ********** TAB 1: ACCOUNT ENTRY (கணக்கு) ********** -->
+    <div id="tab-entry" class="tab-panel space-y-4">
+
+      <!-- Quick Daily Total Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-palm-100 shadow-sm text-center">
+          <p class="text-xs font-semibold text-palm-700">இன்றைய பதிவுகள்</p>
+          <p id="entryTotalRows" class="text-2xl sm:text-3xl font-extrabold text-palm-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 shadow-sm text-center">
+          <p class="text-xs font-semibold text-amber-800">மொத்த தேங்காய்</p>
+          <p id="entryTotalCount" class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Entry Form Card -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-palm-700 to-palm-600 px-4 py-2.5 flex items-center justify-between text-white">
+          <h2 id="formHeading" class="text-sm sm:text-base font-bold">➕ கணக்கு பதிவு</h2>
+          <button
+            type="button"
+            id="cancelEditBtn"
+            class="hidden text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold transition"
+          >
+            ரத்து செய்
+          </button>
+        </div>
+
+        <form id="entryForm" class="p-4 space-y-3.5">
+          <input type="hidden" id="editEntryId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Line Dropdown -->
+            <div>
+              <label for="lineSelect" class="block text-xs font-bold text-gray-700 mb-1">
+                லைன் (Line) <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="lineSelect"
+                required
+                class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 focus:ring-2 focus:ring-palm-200 outline-none text-sm font-semibold text-gray-800 transition"
+              ></select>
             </div>
-            <button onclick="openMasterModal('lines')" class="flex items-center gap-1.5 bg-coconut-700 hover:bg-coconut-600 active:bg-coconut-900 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl border border-coconut-600 transition shadow-sm" aria-label="அமைப்புகள்">
-                <i data-lucide="settings" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">பட்டியல்</span>
-                <span class="sm:hidden">அமைப்பு</span>
+
+            <!-- Vehicle Dropdown -->
+            <div>
+              <label for="vehicleSelect" class="block text-xs font-bold text-gray-700 mb-1">
+                வண்டி நம்பர் (Vehicle) <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="vehicleSelect"
+                required
+                class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 focus:ring-2 focus:ring-palm-200 outline-none text-sm font-semibold text-gray-800 transition"
+              ></select>
+            </div>
+
+            <!-- Driver Dropdown -->
+            <div>
+              <label for="driverSelect" class="block text-xs font-bold text-gray-700 mb-1">
+                டிரைவர் (Driver) <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="driverSelect"
+                required
+                class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 focus:ring-2 focus:ring-palm-200 outline-none text-sm font-semibold text-gray-800 transition"
+              ></select>
+            </div>
+
+            <!-- Coconut Count -->
+            <div>
+              <label for="countInput" class="block text-xs font-bold text-gray-700 mb-1">
+                தேங்காய் எண்ணிக்கை <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                id="countInput"
+                min="1"
+                step="1"
+                required
+                placeholder="எ.கா: 1500"
+                class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 focus:ring-2 focus:ring-palm-200 outline-none text-base font-bold text-palm-900 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label for="noteInput" class="block text-xs font-bold text-gray-700 mb-1">
+              குறிப்பு (விருப்பமானது)
+            </label>
+            <input
+              type="text"
+              id="noteInput"
+              placeholder="எ.கா: தோப்பு பெயர், பெரிய காய்..."
+              class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 focus:ring-2 focus:ring-palm-200 outline-none text-sm transition"
+            />
+          </div>
+
+          <!-- Submit & Clear Buttons -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <button
+              type="submit"
+              id="saveEntryBtn"
+              class="flex-1 h-12 bg-palm-700 hover:bg-palm-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-md transition"
+            >
+              💾 சேமி
             </button>
+            <button
+              type="button"
+              id="clearFormBtn"
+              class="h-12 px-4 bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 font-semibold text-sm rounded-xl border border-gray-300 transition"
+            >
+              அழி
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Today's Entries List -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 overflow-hidden">
+        <div class="bg-palm-50 px-4 py-2.5 border-b border-palm-100 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-palm-900">📋 இன்றைய பதிவுகள்</h2>
+          <span id="listCountBadge" class="px-2 py-0.5 text-[11px] font-bold bg-palm-200 text-palm-900 rounded-full">0</span>
+        </div>
+        <div id="entriesListContainer" class="p-3 space-y-2.5">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ********** TAB 2: SUMMARY (சுருக்கம்) ********** -->
+    <div id="tab-summary" class="tab-panel hidden space-y-4">
+
+      <!-- Grand Total Banner -->
+      <section class="bg-gradient-to-br from-palm-800 to-palm-700 text-white rounded-2xl p-5 shadow-md text-center">
+        <p class="text-xs font-semibold text-palm-100" id="summaryDateLabel">இன்றைய மொத்தம்</p>
+        <p id="summaryGrandTotal" class="text-4xl font-extrabold mt-1">0</p>
+        <p class="text-xs text-amber-300 font-bold mt-1">மொத்த தேங்காய் (<span id="summaryRowCount">0</span> பதிவுகள்)</p>
+      </section>
+
+      <!-- Line-wise Summary -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 overflow-hidden">
+        <div class="bg-palm-50 px-4 py-2.5 border-b border-palm-100">
+          <h2 class="text-sm font-bold text-palm-900">📍 லைன் வாரியான சுருக்கம்</h2>
+        </div>
+        <div id="lineSummaryContainer" class="p-4 space-y-2">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- Share & Copy Report -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 p-4 space-y-3">
+        <h2 class="text-sm font-bold text-palm-900">📤 அறிக்கை பகிர்வு (WhatsApp / Copy)</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="shareWhatsappBtn"
+            class="h-11 bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition"
+          >
+            WhatsApp பகிர்
+          </button>
+          <button
+            type="button"
+            id="copyReportBtn"
+            class="h-11 bg-gray-800 hover:bg-gray-900 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition"
+          >
+            அறிக்கை நகலெடு
+          </button>
+        </div>
+        <pre id="reportPreviewBox" class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-800 whitespace-pre-wrap font-sans leading-relaxed max-h-60 overflow-y-auto"></pre>
+      </section>
+
+      <!-- Excel (CSV) Export -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-palm-900">📥 Excel (CSV) பதிவிறக்கம்</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">தமிழ் எழுத்துக்கள் Excel-இல் சரியாகத் திறக்க UTF-8 BOM வடிவத்தில் பதிவிறக்கம் ஆகும்.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="exportTodayCsvBtn"
+            class="h-11 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition"
+          >
+            இந்த நாள் மட்டும் (CSV)
+          </button>
+          <button
+            type="button"
+            id="exportAllCsvBtn"
+            class="h-11 bg-palm-700 hover:bg-palm-800 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition"
+          >
+            அனைத்து தேதிகளும் (CSV)
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ********** TAB 3: SETTINGS (அமைப்பு) ********** -->
+    <div id="tab-settings" class="tab-panel hidden space-y-4">
+
+      <!-- Master Lists Management -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 overflow-hidden">
+        <div class="bg-palm-50 px-4 py-3 border-b border-palm-100 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-palm-900">🗂️ பட்டியல் நிர்வாகம்</h2>
+          <button
+            type="button"
+            id="resetDefaultsBtn"
+            class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold rounded-lg transition"
+          >
+            🔄 கோடிங் பட்டியலுக்கு மீட்டமை
+          </button>
         </div>
 
-        <!-- Prominent Date Selector Bar -->
-        <div class="bg-coconut-900/60 border-t border-coconut-700/60">
-            <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-                <button onclick="changeDate(-1)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-coconut-800 hover:bg-coconut-700 active:scale-95 text-white border border-coconut-600/60 transition" title="முந்தைய நாள்">
-                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                </button>
-                
-                <div class="flex-1 flex items-center justify-center gap-2">
-                    <div class="relative flex-1 max-w-[200px]">
-                        <input type="date" id="currentDateInput" onchange="onDateInputChange(this.value)" 
-                            class="w-full h-10 px-3 rounded-xl bg-white text-coconut-900 font-bold text-sm text-center border-2 border-coconut-300 focus:outline-none focus:border-coconut-400 shadow-inner cursor-pointer">
-                    </div>
-                    <button onclick="goToToday()" id="todayBtn" class="h-10 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap">
-                        இன்று
-                    </button>
-                </div>
-
-                <button onclick="changeDate(1)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-coconut-800 hover:bg-coconut-700 active:scale-95 text-white border border-coconut-600/60 transition" title="அடுத்த நாள்">
-                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <!-- Readable Tamil Date Subtitle -->
-            <div class="bg-coconut-950/30 text-center py-1 text-[11px] sm:text-xs text-coconut-100 font-medium flex items-center justify-center gap-2">
-                <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
-                <span id="displayDateText">ஏற்றப்படுகிறது...</span>
-                <span id="dateStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hidden">இன்று</span>
-            </div>
+        <!-- Sub Tabs for Lines / Vehicles / Drivers -->
+        <div class="flex border-b border-gray-200 bg-gray-50">
+          <button
+            type="button"
+            data-list-tab="lines"
+            class="list-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-palm-700 text-palm-800 bg-white transition"
+          >
+            லைன்
+          </button>
+          <button
+            type="button"
+            data-list-tab="vehicles"
+            class="list-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition"
+          >
+            வண்டி நம்பர்
+          </button>
+          <button
+            type="button"
+            data-list-tab="drivers"
+            class="list-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition"
+          >
+            டிரைவர்
+          </button>
         </div>
-    </header>
 
-    <!-- Main Content Container -->
-    <main class="max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-4 flex-1">
+        <!-- Add New Item -->
+        <div class="p-3.5 border-b border-gray-100 flex gap-2">
+          <input
+            type="text"
+            id="newMasterItemInput"
+            placeholder="புதிய லைன் பெயரை உள்ளிடவும்..."
+            class="flex-1 h-10 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-palm-500 outline-none text-sm"
+          />
+          <button
+            type="button"
+            id="addMasterItemBtn"
+            class="h-10 px-4 bg-palm-700 hover:bg-palm-800 text-white font-bold text-sm rounded-xl shadow-sm transition whitespace-nowrap"
+          >
+            + சேர்
+          </button>
+        </div>
 
-        <!-- 1. Daily Summary Dashboard (அன்றைய சுருக்கம்) -->
-        <section class="bg-white rounded-2xl shadow-sm border border-coconut-100 overflow-hidden">
-            <div class="bg-coconut-50/80 px-4 py-2.5 border-b border-coconut-100 flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm font-bold text-coconut-900 flex items-center gap-1.5">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-coconut-600"></i>
-                    அன்றைய சுருக்கம்
-                </h2>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button onclick="openExportModal()" class="flex items-center gap-1 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1.5 rounded-lg shadow-sm transition active:scale-95">
-                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                        Excel (CSV)
-                    </button>
-                    <button onclick="copyReport()" class="flex items-center gap-1 text-xs font-semibold bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 px-2.5 py-1.5 rounded-lg transition active:scale-95">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        நகலெடு
-                    </button>
-                    <button onclick="shareWhatsApp()" class="flex items-center gap-1 text-xs font-semibold bg-[#25D366] hover:bg-[#1ebd5a] text-white px-2.5 py-1.5 rounded-lg shadow-sm transition active:scale-95">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                        WhatsApp
-                    </button>
-                </div>
+        <!-- List Items -->
+        <div id="masterItemsList" class="p-3.5 space-y-2 max-h-80 overflow-y-auto bg-gray-50/50">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- Google Sheets Integration -->
+      <section class="bg-white rounded-2xl shadow-sm border border-palm-100 overflow-hidden">
+        <div class="bg-emerald-50 px-4 py-3 border-b border-emerald-100">
+          <h2 class="text-sm font-bold text-emerald-900">📊 Google Sheets இணைப்பு</h2>
+        </div>
+
+        <div class="p-4 space-y-3.5">
+          <div>
+            <label for="sheetUrlInput" class="block text-xs font-bold text-gray-700 mb-1">
+              Google Apps Script Web App URL
+            </label>
+            <input
+              type="url"
+              id="sheetUrlInput"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full h-10 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-emerald-500 outline-none text-xs"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="autoSyncCheckbox" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-xs font-bold text-gray-800">தானாகவே ஒத்திசை (Auto Sync)</span>
+            </label>
+            <button
+              type="button"
+              id="saveSheetUrlBtn"
+              class="px-4 py-2 bg-palm-700 hover:bg-palm-800 text-white text-xs font-bold rounded-xl shadow-sm transition"
+            >
+              URL சேமி
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              id="syncNowBtn"
+              class="h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+            >
+              ☁️ இப்போது ஒத்திசை (Sync Now)
+            </button>
+            <button
+              type="button"
+              id="toggleScriptCodeBtn"
+              class="h-10 bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold rounded-xl shadow-sm transition"
+            >
+              Apps Script கோடு காட்டு
+            </button>
+          </div>
+
+          <!-- Collapsible Apps Script Code -->
+          <div id="scriptCodeContainer" class="hidden bg-gray-900 text-gray-100 rounded-xl p-3 space-y-2 border border-gray-700">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-emerald-300">Apps Script (Code.gs)</span>
+              <button
+                type="button"
+                id="copyScriptCodeBtn"
+                class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition"
+              >
+                நகலெடு
+              </button>
             </div>
-            
-            <div class="p-4">
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                    <div class="bg-coconut-50 rounded-xl p-3 border border-coconut-100 text-center">
-                        <p class="text-xs text-coconut-700 font-semibold mb-0.5">மொத்த பதிவுகள்</p>
-                        <p id="totalEntriesCount" class="text-2xl sm:text-3xl font-extrabold text-coconut-900">0</p>
-                    </div>
-                    <div class="bg-amber-50 rounded-xl p-3 border border-amber-200/70 text-center">
-                        <p class="text-xs text-amber-800 font-semibold mb-0.5">மொத்த தேங்காய்</p>
-                        <p id="totalCoconutsCount" class="text-2xl sm:text-3xl font-extrabold text-amber-900">0</p>
-                    </div>
-                </div>
-
-                <!-- Breakdown by Line -->
-                <div id="lineBreakdownContainer" class="hidden">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">லைன் வாரியான கணக்கு:</p>
-                    <div id="lineBreakdownChips" class="flex flex-wrap gap-2">
-                        <!-- Chips injected via JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. Entry Form (புதிய பதிவு) -->
-        <section id="formSection" class="bg-white rounded-2xl shadow-sm border border-coconut-200/80 overflow-hidden">
-            <div class="bg-gradient-to-r from-coconut-700 to-coconut-600 px-4 py-2.5 flex items-center justify-between text-white">
-                <h2 id="formTitle" class="text-sm sm:text-base font-bold flex items-center gap-2">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    புதிய பதிவு சேர்க்க
-                </h2>
-                <button id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold transition">
-                    ரத்து செய்
-                </button>
-            </div>
-
-            <form id="entryForm" onsubmit="handleFormSubmit(event)" class="p-4 space-y-3.5">
-                <input type="hidden" id="editRecordId" value="">
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <!-- Line Selector -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="lineSelect" class="text-xs font-bold text-gray-700">லைன் (Line) <span class="text-red-500">*</span></label>
-                            <button type="button" onclick="openMasterModal('lines')" class="text-[11px] text-coconut-700 hover:underline font-semibold">+ புதியது சேர்</button>
-                        </div>
-                        <select id="lineSelect" required class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 focus:ring-2 focus:ring-coconut-200 outline-none text-sm font-medium transition">
-                            <!-- Options populated by JS -->
-                        </select>
-                    </div>
-
-                    <!-- Vehicle Selector -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="vehicleSelect" class="text-xs font-bold text-gray-700">வண்டி நம்பர் <span class="text-red-500">*</span></label>
-                            <button type="button" onclick="openMasterModal('vehicles')" class="text-[11px] text-coconut-700 hover:underline font-semibold">+ புதியது சேர்</button>
-                        </div>
-                        <select id="vehicleSelect" required class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 focus:ring-2 focus:ring-coconut-200 outline-none text-sm font-medium transition">
-                            <!-- Options populated by JS -->
-                        </select>
-                    </div>
-
-                    <!-- Driver Selector -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="driverSelect" class="text-xs font-bold text-gray-700">டிரைவர் பெயர் <span class="text-red-500">*</span></label>
-                            <button type="button" onclick="openMasterModal('drivers')" class="text-[11px] text-coconut-700 hover:underline font-semibold">+ புதியது சேர்</button>
-                        </div>
-                        <select id="driverSelect" required class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 focus:ring-2 focus:ring-coconut-200 outline-none text-sm font-medium transition">
-                            <!-- Options populated by JS -->
-                        </select>
-                    </div>
-
-                    <!-- Coconut Count -->
-                    <div>
-                        <label for="countInput" class="block text-xs font-bold text-gray-700 mb-1">தேங்காய் எண்ணிக்கை <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <input type="number" id="countInput" min="1" step="1" required placeholder="எ.கா: 1500"
-                                class="w-full h-11 pl-3 pr-10 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 focus:ring-2 focus:ring-coconut-200 outline-none text-base font-bold text-coconut-900 transition">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-lg" aria-hidden="true">🥥</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Notes / Location -->
-                <div>
-                    <label for="notesInput" class="block text-xs font-bold text-gray-700 mb-1">குறிப்பு / இடம் (விருப்பமானது)</label>
-                    <input type="text" id="notesInput" placeholder="எ.கா: காங்கேயம் தோப்பு, பெரிய காய்..."
-                        class="w-full h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 focus:ring-2 focus:ring-coconut-200 outline-none text-sm transition">
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex items-center gap-2.5 pt-1">
-                    <button type="submit" id="submitBtn" class="flex-1 h-12 bg-coconut-700 hover:bg-coconut-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-                        <i data-lucide="save" class="w-5 h-5"></i>
-                        <span>சேமி</span>
-                    </button>
-                    <button type="button" onclick="resetForm()" class="h-12 px-4 bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 font-semibold text-sm rounded-xl border border-gray-300 transition flex items-center justify-center gap-1.5" title="படிவத்தை அழி">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">அழி</span>
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- 3. Records List (இன்றைய பதிவுகள்) -->
-        <section class="bg-white rounded-2xl shadow-sm border border-coconut-100 overflow-hidden">
-            <div class="bg-coconut-50/80 px-4 py-3 border-b border-coconut-100 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-coconut-900 flex items-center gap-1.5">
-                        <i data-lucide="clipboard-list" class="w-4 h-4 text-coconut-600"></i>
-                        <span>பதிவுகள் பட்டியல்</span>
-                        <span id="filteredCountBadge" class="ml-1 px-2 py-0.5 text-[11px] bg-coconut-200 text-coconut-900 rounded-full font-bold">0</span>
-                    </h2>
-                </div>
-
-                <!-- Quick Filter & Search -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderRecords()" placeholder="தேடுக (வண்டி, டிரைவர், குறிப்பு)..."
-                            class="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-lg border border-gray-300 bg-white focus:border-coconut-500 outline-none">
-                    </div>
-                    <select id="filterLineSelect" onchange="renderRecords()" class="w-full h-9 px-2.5 text-xs sm:text-sm rounded-lg border border-gray-300 bg-white focus:border-coconut-500 outline-none font-medium text-gray-700">
-                        <option value="ALL">அனைத்து லைன்களும்</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- List Container -->
-            <div id="recordsListContainer" class="divide-y divide-gray-100 p-2 sm:p-3 space-y-2">
-                <!-- Cards injected via JS -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer Note -->
-    <footer class="max-w-3xl mx-auto px-4 py-4 text-center text-[11px] text-gray-400">
-        அனைத்து கணக்குகளும் உங்கள் போனிலேயே தேதி வாரியாகப் பாதுகாப்பாகச் சேமிக்கப்படுகின்றன.
-    </footer>
-
-    <!-- Master Data Management Modal (அமைப்புகள் / பட்டியல்) -->
-    <div id="masterModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <!-- Modal Header -->
-            <div class="bg-coconut-800 text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="text-base font-bold flex items-center gap-2">
-                    <i data-lucide="database" class="w-5 h-5 text-amber-300"></i>
-                    பட்டியல் நிர்வாகம் (அமைப்புகள்)
-                </h3>
-                <button onclick="closeMasterModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Tabs -->
-            <div class="flex border-b border-gray-200 bg-gray-50 overflow-x-auto">
-                <button onclick="switchMasterTab('lines')" id="tab-lines" class="flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">லைன்கள்</button>
-                <button onclick="switchMasterTab('vehicles')" id="tab-vehicles" class="flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">வண்டி நம்பர்</button>
-                <button onclick="switchMasterTab('drivers')" id="tab-drivers" class="flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">டிரைவர்கள்</button>
-                <button onclick="switchMasterTab('sheets')" id="tab-sheets" class="flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">Google Sheets</button>
-            </div>
-
-            <!-- Add New Item Form (for lines/vehicles/drivers) -->
-            <div id="masterAddFormContainer" class="p-4 border-b border-gray-100 bg-white">
-                <div class="flex gap-2">
-                    <input type="text" id="newMasterItemInput" placeholder="புதிய பெயரை உள்ளிடவும்..."
-                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); addMasterItem(); }"
-                        class="flex-1 h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 outline-none text-sm font-medium">
-                    <button type="button" onclick="addMasterItem()" class="h-11 px-4 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center gap-1 whitespace-nowrap">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        சேர்
-                    </button>
-                </div>
-            </div>
-
-            <!-- Existing Items List (for lines/vehicles/drivers) -->
-            <div id="masterItemsList" class="p-4 overflow-y-auto flex-1 space-y-2 bg-gray-50/50">
-                <!-- Populated via JS -->
-            </div>
-
-            <!-- Google Sheets Integration Panel -->
-            <div id="sheetsConfigPanel" class="hidden p-4 overflow-y-auto flex-1 space-y-4 bg-gray-50/50">
-                <div class="bg-white border border-coconut-200 rounded-xl p-3.5 space-y-3 shadow-sm">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i>
-                        <h4 class="text-sm font-bold text-gray-900">Google Sheets இணைப்பு</h4>
-                    </div>
-
-                    <div>
-                        <label for="sheetScriptUrlInput" class="block text-xs font-bold text-gray-700 mb-1">Google Apps Script Web App URL</label>
-                        <input type="url" id="sheetScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="w-full h-10 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 outline-none text-xs font-medium">
-                    </div>
-
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                            <input type="checkbox" id="autoSyncToggle" onchange="saveSheetSettings()" class="sr-only peer">
-                            <div class="w-10 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 relative"></div>
-                            <span class="text-xs font-bold text-gray-800">தானாகவே சேமி (Auto Sync)</span>
-                        </label>
-                        <button type="button" onclick="saveSheetSettings()" class="px-4 py-2 bg-coconut-700 hover:bg-coconut-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                            சேமி
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <button type="button" onclick="syncTodayToSheet()" class="flex-1 h-10 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                        தற்போதைய நாள் தரவை அனுப்பு
-                    </button>
-                    <button type="button" onclick="toggleAppsScriptCode()" class="flex-1 h-10 px-3 bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="code" class="w-4 h-4"></i>
-                        Apps Script கோடு காட்டு / நகலெடு
-                    </button>
-                </div>
-
-                <!-- Ready-to-paste Apps Script Code Box -->
-                <div id="appsScriptCodeBox" class="hidden bg-gray-900 text-emerald-300 rounded-xl p-3 space-y-2 border border-gray-700">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-gray-300">Apps Script (Code.gs)</span>
-                        <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition flex items-center gap-1">
-                            <i data-lucide="copy" class="w-3 h-3"></i>
-                            நகலெடு
-                        </button>
-                    </div>
-                    <pre id="appsScriptCodeText" class="text-[11px] leading-relaxed overflow-x-auto whitespace-pre font-mono text-gray-100">function doPost(e) {
+            <pre id="appsScriptCode" class="text-[11px] leading-relaxed overflow-x-auto whitespace-pre font-mono text-gray-100">function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents);
   var rows = Array.isArray(data.records) ? data.records : [data];
 
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['தேதி', 'நேரம்', 'லைன்', 'வண்டி நம்பர்', 'டிரைவர்', 'தேங்காய் எண்ணிக்கை', 'குறிப்பு', 'செயல்', 'ID']);
+    sheet.appendRow(['தேதி', 'நேரம்', 'லைன்', 'வண்டி நம்பர்', 'டிரைவர்', 'தேங்காய்', 'குறிப்பு', 'ID']);
   }
 
   rows.forEach(function(r) {
@@ -391,8 +487,7 @@
       r.vehicle || '',
       r.driver || '',
       r.count || 0,
-      r.notes || '',
-      r.action || 'add',
+      r.note || '',
       r.id || ''
     ]);
   });
@@ -400,671 +495,869 @@
   return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
     .setMimeType(ContentService.MimeType.JSON);
 }</pre>
-                    <p class="text-[10px] text-gray-400">
-                        Deploy &gt; New deployment &gt; Web app &gt; Execute as: Me &gt; Who has access: Anyone எனத் தேர்ந்தெடுத்து URL-ஐ மேலே ஒட்டவும்.
-            <div class="p-3 bg-white border-t border-gray-200 flex items-center justify-between gap-2">
-                <button type="button" onclick="resetMasterToCodeDefaults()" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs rounded-xl border border-amber-300 transition flex items-center gap-1.5">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                    கோடிங் பட்டியலுக்கு மீட்டமை
-                </button>
-                <button type="button" onclick="closeMasterModal()" class="px-5 py-2 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition">
-                    முடிந்தது
-                </button>
-            </div>
+            <p class="text-[10px] text-gray-400">
+              Google Sheet → Extensions → Apps Script → கோடை ஒட்டி Deploy (New Deployment → Web App → Execute as: Me → Anyone) செய்து URL-ஐ மேலே சேமிக்கவும்.
+            </p>
+          </div>
         </div>
+      </section>
     </div>
 
-    <!-- Custom Export CSV Modal -->
-    <div id="exportModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-backdrop p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 class="text-lg font-bold text-gray-900">Excel (CSV) பதிவிறக்கம்</h3>
-                <p class="text-xs text-gray-600 mt-1">தமிழ் எழுத்துக்கள் Excel-இல் சரியாகத் தோன்ற UTF-8 BOM வடிவத்தில் பதிவிறக்கம் செய்யப்படும்.</p>
-            </div>
-            <div class="space-y-2 pt-1">
-                <button onclick="downloadCSV('today')" class="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
-                    இன்றைய பதிவுகள் மட்டும்
-                </button>
-                <button onclick="downloadCSV('all')" class="w-full h-11 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-sm rounded-xl shadow-sm transition">
-                    அனைத்து தேதி பதிவுகளும்
-                </button>
-                <button onclick="closeExportModal()" class="w-full h-10 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm rounded-xl transition">
-                    ரத்து செய்
-                </button>
-            </div>
-        </div>
-    </div>
+  </main>
 
-    <!-- Custom Confirm Delete Modal (Replaces native confirm()) -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-backdrop p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                <i data-lucide="trash-2" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 class="text-lg font-bold text-gray-900">நீக்க வேண்டுமா?</h3>
-                <p id="confirmMessage" class="text-sm text-gray-600 mt-1">இந்தப் பதிவை நீக்கினால் மீண்டும் பெற முடியாது.</p>
-            </div>
-            <div class="flex gap-2.5 pt-1">
-                <button onclick="closeConfirmModal()" class="flex-1 h-11 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-xl transition">
-                    ரத்து செய்
-                </button>
-                <button id="confirmDeleteBtn" class="flex-1 h-11 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
-                    ஆம், நீக்கு
-                </button>
-            </div>
-        </div>
+  <!-- ===================== CONFIRM MODAL ===================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-bg p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center space-y-4">
+      <div class="text-3xl">⚠️</div>
+      <p id="confirmText" class="text-sm font-bold text-gray-800">இதை நீக்க வேண்டுமா?</p>
+      <div class="flex gap-2.5">
+        <button
+          type="button"
+          id="confirmCancelBtn"
+          class="flex-1 h-10 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-xl transition"
+        >
+          ரத்து
+        </button>
+        <button
+          type="button"
+          id="confirmOkBtn"
+          class="flex-1 h-10 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow-sm transition"
+        >
+          ஆம், நீக்கு
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold shadow-xl flex items-center gap-2 toast-animate whitespace-nowrap">
-        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastText">சேமிக்கப்பட்டது</span>
-    </div>
+  <!-- ===================== TOAST ===================== -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-semibold shadow-xl whitespace-nowrap"
+  ></div>
 
-    <script>
-        // ============================================================
-        // இங்கே மாற்றினால் வெப் ஆப்பில் தானாகவே மாறிவிடும்!
-        // (Edit lines, vehicles, or drivers below and reload the page)
-        // ============================================================
-        const DEFAULT_LINES = [
-            "கிழக்கு லைன்",
-            "மேற்கு விஜி லைன்",
-            "மேற்கு சேகர் லைன்",
-            "மேற்கு ஜெகநாதன் லைன்",
-            "அக்கரை லைன்"
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // =========================================================================
+    // 1. லைன், வண்டி நம்பர், டிரைவர் பெயர்கள் (கோடிங்கில் மாற்றினால் ஆப்பில் தானாக மாறும்)
+    // =========================================================================
+    const DEFAULT_LINES = [
+      "கிழக்கு லைன்",
+      "மேற்கு விஜி லைன்",
+      "மேற்கு சேகர் லைன்",
+      "மேற்கு ஜெகநாதன் லைன்",
+      "அக்கரை லைன்"
+    ];
+    const DEFAULT_VEHICLES = [
+      "TN 33 AB 1234",
+      "TN 33 CD 5678",
+      "TN 33 EF 9012"
+    ];
+    const DEFAULT_DRIVERS = [
+      "கண்ணன்",
+      "ராஜாங்கம்",
+      "ரவி",
+      "சரத்குமார்",
+      "சின்னத்தம்பி",
+      "வேலுச்சாமி",
+      "முத்துச்சாமி",
+      "பெரியசாமி"
+    ];
+    // =========================================================================
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // Storage Keys
+      const KEY_RECORDS = "thengai_kanakku_records_v1";
+      const KEY_MASTER = "thengai_kanakku_master_v1";
+      const KEY_SIGNATURE = "thengai_kanakku_master_sig_v1";
+      const KEY_SHEET_URL = "thengai_kanakku_sheet_url";
+      const KEY_AUTO_SYNC = "thengai_kanakku_auto_sync";
+
+      // State
+      let selectedDate = getTodayISO();
+      let recordsByDate = {};
+      let masterLists = {
+        lines: DEFAULT_LINES.slice(),
+        vehicles: DEFAULT_VEHICLES.slice(),
+        drivers: DEFAULT_DRIVERS.slice(),
+      };
+      let activeListTab = "lines";
+      let editingListIndex = null;
+      let confirmCallback = null;
+      let sheetUrl = "";
+      let autoSync = false;
+      let toastTimer = null;
+
+      // Utility: Today in YYYY-MM-DD (local timezone)
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      // Utility: Format Tamil Date
+      function formatTamilDate(iso) {
+        const parts = iso.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const days = ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"];
+        const months = [
+          "ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்",
+          "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"
         ];
-
-        const DEFAULT_VEHICLES = [
-            "TN 88 AX 0614",
-            "TN 33 CD 5678",
-            "TN 39 EF 9012"
-        ];
-
-        const DEFAULT_DRIVERS = [
-            "கண்ணன்",
-            "ராஜாங்கம்",
-            "ரவி",
-            "சரத்குமார்",
-            "சின்னத்தம்பி",
-            "வேலுச்சாமி",
-            "முத்துச்சாமி",
-            "பெரியசாமி"
-        ];
-        // ============================================================
-
-        // --- Storage Keys ---
-        const STORAGE_KEY_RECORDS = 'thenga_kanakku_records_v1';
-        const STORAGE_KEY_MASTER = 'thengai_kanakku_master_v3';
-        const STORAGE_KEY_CODE_SIG = 'thengai_kanakku_code_sig';
-        const STORAGE_KEY_SHEET_URL = 'sheetScriptUrl';
-        const STORAGE_KEY_AUTO_SYNC = 'sheetAutoSync';
-
-        function getCodeDefaults() {
-            return {
-                lines: [...DEFAULT_LINES],
-                vehicles: [...DEFAULT_VEHICLES],
-                drivers: [...DEFAULT_DRIVERS]
-            };
-        }
-
-        function computeCodeSignature() {
-            return JSON.stringify({
-                l: DEFAULT_LINES,
-                v: DEFAULT_VEHICLES,
-                d: DEFAULT_DRIVERS
-            });
-        }
-
-        // --- State ---
-        let currentDate = getTodayISO();
-        let allRecordsByDate = {}; // { "YYYY-MM-DD": [ {id, line, vehicle, driver, count, notes, time} ] }
-        let masterData = getCodeDefaults();
-        let activeMasterTab = 'lines';
-        let editingMasterIndex = null;
-        let pendingDeleteAction = null;
-        let sheetScriptUrl = '';
-        let sheetAutoSync = false;
-        function getTodayISO() {
-            const now = new Date();
-            const offset = now.getTimezoneOffset();
-            const localDate = new Date(now.getTime() - (offset * 60 * 1000));
-            return localDate.toISOString().split('T')[0];
-        }
-
-        function formatTamilDate(isoDate) {
-            const [year, month, day] = isoDate.split('-').map(Number);
-            const dateObj = new Date(year, month - 1, day);
-            const days = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'];
-            const months = [
-                'ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்',
-                'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'
-            ];
-            return `${day} ${months[month - 1]} ${year}, ${days[dateObj.getDay()]}`;
-        }
-
-        function formatNumberIN(num) {
-            return Number(num || 0).toLocaleString('en-IN');
-        }
-
-        function getCurrentTimeString() {
-            return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-        }
-
-        // --- Toast Notification ---
-        let toastTimer = null;
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toastText');
-            const icon = document.getElementById('toastIcon');
-            
-            text.textContent = message;
-            icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
-            icon.className = isError ? 'w-4 h-4 text-red-400' : 'w-4 h-4 text-emerald-400';
-            lucide.createIcons();
-
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2500);
-        }
-
-        // --- Load & Save Data ---
-        function loadData() {
-            try {
-                const storedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-                if (storedRecords) {
-                    allRecordsByDate = JSON.parse(storedRecords);
-                }
-            } catch (e) {
-                console.error('Error loading records:', e);
-                allRecordsByDate = {};
-            }
-
-            try {
-                const currentSig = computeCodeSignature();
-                const storedSig = localStorage.getItem(STORAGE_KEY_CODE_SIG);
-                const storedMaster = localStorage.getItem(STORAGE_KEY_MASTER);
-
-                // If code defaults changed (or first run), auto-sync master lists without touching daily records
-                if (storedSig !== currentSig || !storedMaster) {
-                    masterData = getCodeDefaults();
-                    saveMasterData();
-                    localStorage.setItem(STORAGE_KEY_CODE_SIG, currentSig);
-                } else {
-                    masterData = JSON.parse(storedMaster);
-                    masterData.lines = Array.isArray(masterData.lines) ? masterData.lines : [...DEFAULT_LINES];
-                    masterData.vehicles = Array.isArray(masterData.vehicles) ? masterData.vehicles : [...DEFAULT_VEHICLES];
-                    masterData.drivers = Array.isArray(masterData.drivers) ? masterData.drivers : [...DEFAULT_DRIVERS];
-                }
-            } catch (e) {
-                console.error('Error loading master data:', e);
-                masterData = getCodeDefaults();
-            }
-
-            try {
-                sheetScriptUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
-                sheetAutoSync = localStorage.getItem(STORAGE_KEY_AUTO_SYNC) === 'true';
-                const urlInput = document.getElementById('sheetScriptUrlInput');
-                const toggle = document.getElementById('autoSyncToggle');
-                if (urlInput) urlInput.value = sheetScriptUrl;
-                if (toggle) toggle.checked = sheetAutoSync;
-            } catch (e) {
-                console.error('Error loading sheet settings:', e);
-            }
-        }
-
-        function resetMasterToCodeDefaults() {
-            openConfirmModal('லைன், வண்டி, டிரைவர் பட்டியல்களை கோடிங்கில் உள்ளபடி மீட்டமைக்க வேண்டுமா?', () => {
-                masterData = getCodeDefaults();
-                saveMasterData();
-                localStorage.setItem(STORAGE_KEY_CODE_SIG, computeCodeSignature());
-                editingMasterIndex = null;
-                populateSelects(false);
-                if (activeMasterTab !== 'sheets') {
-                    renderMasterItemsList();
-                }
-                showToast('கோடிங் பட்டியலுக்கு மீட்டமைக்கப்பட்டது!');
-            });
-        }
-
-        // --- Rendering Summary & Records ---
-        function renderAll() {
-            renderSummary();
-            renderRecords();
-            lucide.createIcons();
-        }
-
-        function renderSummary() {
-            const list = allRecordsByDate[currentDate] || [];
-            const totalEntries = list.length;
-            const totalCoconuts = list.reduce((sum, r) => sum + Number(r.count || 0), 0);
-
-            document.getElementById('totalEntriesCount').textContent = formatNumberIN(totalEntries);
-            document.getElementById('totalCoconutsCount').textContent = formatNumberIN(totalCoconuts);
-
-            const breakdownContainer = document.getElementById('lineBreakdownContainer');
-            const chipsEl = document.getElementById('lineBreakdownChips');
-
-            if (list.length === 0) {
-                breakdownContainer.classList.add('hidden');
-                chipsEl.innerHTML = '';
-                return;
-            }
-
-            const byLine = {};
-            list.forEach(r => {
-                byLine[r.line] = (byLine[r.line] || 0) + Number(r.count || 0);
-            });
-
-            breakdownContainer.classList.remove('hidden');
-            chipsEl.innerHTML = Object.entries(byLine).map(([lineName, sum]) => `
-                <div class="inline-flex items-center gap-1.5 bg-coconut-50 border border-coconut-200 px-2.5 py-1 rounded-lg text-xs">
-                    <span class="font-semibold text-coconut-900">${escapeHtml(lineName)}:</span>
-                    <span class="font-extrabold text-amber-700">${formatNumberIN(sum)}</span>
-                </div>
-            `).join('');
-        }
-
-        function renderRecords() {
-            const container = document.getElementById('recordsListContainer');
-            const allForDate = allRecordsByDate[currentDate] || [];
-            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-            const lineFilter = document.getElementById('filterLineSelect').value;
-
-            const filtered = allForDate.filter(r => {
-                const matchesLine = lineFilter === 'ALL' || r.line === lineFilter;
-                const matchesSearch = !searchQuery ||
-                    r.line.toLowerCase().includes(searchQuery) ||
-                    r.vehicle.toLowerCase().includes(searchQuery) ||
-                    r.driver.toLowerCase().includes(searchQuery) ||
-                    (r.notes || '').toLowerCase().includes(searchQuery);
-                return matchesLine && matchesSearch;
-            });
-
-            document.getElementById('filteredCountBadge').textContent = filtered.length;
-
-            if (allForDate.length === 0) {
-                container.innerHTML = `
-                    <div class="py-10 px-4 text-center">
-                        <div class="text-4xl mb-2">🥥</div>
-                        <p class="text-sm font-bold text-gray-700">இந்த தேதியில் பதிவுகள் இல்லை</p>
-                        <p class="text-xs text-gray-500 mt-1">மேலே உள்ள படிவத்தைப் பயன்படுத்தி புதிய பதிவைச் சேர்க்கவும்.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="py-8 px-4 text-center text-sm text-gray-500">
-                        தேடலுக்குப் பொருந்தும் பதிவுகள் இல்லை.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = filtered.map((r, index) => `
-                <div class="bg-cream border border-coconut-100 rounded-xl p-3 sm:p-3.5 shadow-sm hover:border-coconut-300 transition">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="space-y-1 flex-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-coconut-700 text-white text-[11px] font-bold">${escapeHtml(r.line)}</span>
-                                <span class="text-[11px] text-gray-500 font-medium flex items-center gap-1">
-                                    <i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(r.time || '')}
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-800 pt-0.5">
-                                <span class="font-bold flex items-center gap-1">
-                                    <i data-lucide="truck" class="w-3.5 h-3.5 text-coconut-600"></i>
-                                    ${escapeHtml(r.vehicle)}
-                                </span>
-                                <span class="font-medium flex items-center gap-1 text-gray-700">
-                                    <i data-lucide="user" class="w-3.5 h-3.5 text-coconut-600"></i>
-                                    ${escapeHtml(r.driver)}
-                                </span>
-                            </div>
-                            ${r.notes ? `
-                                <p class="text-xs text-gray-600 bg-white px-2.5 py-1 rounded-lg border border-gray-200/70 inline-block mt-1">
-                                    📝 ${escapeHtml(r.notes)}
-                                </p>
-                            ` : ''}
-                        </div>
-
-                        <div class="text-right shrink-0 flex flex-col items-end gap-2">
-                            <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
-                                <p class="text-base sm:text-lg font-extrabold text-amber-900 leading-none">${formatNumberIN(r.count)}</p>
-                                <p class="text-[10px] font-bold text-amber-700 mt-0.5">தேங்காய்</p>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="editRecord('${r.id}')" class="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition" title="திருத்து">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <button onclick="requestDeleteRecord('${r.id}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition" title="நீக்கு">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        // --- Master Data Modal Logic ---
-        function openMasterModal(tab = 'lines') {
-            document.getElementById('masterModal').classList.remove('hidden');
-            switchMasterTab(tab);
-        }
-
-        function closeMasterModal() {
-            document.getElementById('masterModal').classList.add('hidden');
-            populateSelects(true);
-        }
-
-        function switchMasterTab(tab) {
-            activeMasterTab = tab;
-            editingMasterIndex = null;
-            ['lines', 'vehicles', 'drivers', 'sheets'].forEach(t => {
-                const btn = document.getElementById(`tab-${t}`);
-                if (!btn) return;
-                if (t === tab) {
-                    btn.className = 'flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-coconut-700 text-coconut-800 bg-white transition whitespace-nowrap';
-                } else {
-                    btn.className = 'flex-1 py-3 px-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition whitespace-nowrap';
-                }
-            });
-
-            const addFormContainer = document.getElementById('masterAddFormContainer');
-            const itemsList = document.getElementById('masterItemsList');
-            const sheetsPanel = document.getElementById('sheetsConfigPanel');
-
-            if (tab === 'sheets') {
-                addFormContainer.classList.add('hidden');
-                itemsList.classList.add('hidden');
-                sheetsPanel.classList.remove('hidden');
-                document.getElementById('sheetScriptUrlInput').value = sheetScriptUrl;
-                document.getElementById('autoSyncToggle').checked = sheetAutoSync;
-                lucide.createIcons();
-                return;
-            }
-
-            addFormContainer.classList.remove('hidden');
-            itemsList.classList.remove('hidden');
-            sheetsPanel.classList.add('hidden');
-
-            const placeholders = {
-                lines: 'புதிய லைன் பெயர் (எ.கா: பழனி லைன்)',
-                vehicles: 'புதிய வண்டி நம்பர் (எ.கா: TN 33 XX 0000)',
-                drivers: 'புதிய டிரைவர் பெயர் (எ.கா: குமார்)'
-            };
-            const inputEl = document.getElementById('newMasterItemInput');
-            inputEl.placeholder = placeholders[tab];
-            inputEl.value = '';
-            renderMasterItemsList();
-        }
-
-        // --- Master List CRUD (Add / Inline Edit / Delete) ---
-        function renderMasterItemsList() {
-            const container = document.getElementById('masterItemsList');
-            if (!container || activeMasterTab === 'sheets') return;
-
-            const items = Array.isArray(masterData[activeMasterTab]) ? masterData[activeMasterTab] : [];
-            if (items.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-6 text-xs text-gray-500">
-                        பட்டியல் காலியாக உள்ளது. மேலே புதிய பெயரைச் சேர்க்கவும்.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = items.map((item, idx) => {
-                if (editingMasterIndex === idx) {
-                    return `
-                        <div class="flex items-center gap-2 bg-white border border-coconut-400 rounded-xl p-2 shadow-sm">
-                            <input type="text" id="editMasterItemInput_${idx}" value="${escapeHtml(item)}"
-                                onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveMasterItemEdit(${idx}); } if (event.key === 'Escape') { cancelMasterItemEdit(); }"
-                                class="flex-1 h-9 px-2.5 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 outline-none text-sm font-medium">
-                            <button type="button" onclick="saveMasterItemEdit(${idx})" class="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
-                                சேமி
-                            </button>
-                            <button type="button" onclick="cancelMasterItemEdit()" class="h-9 px-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition">
-                                ரத்து
-                            </button>
-                        </div>
-                    `;
-                }
-                return `
-                    <div class="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5 shadow-sm">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-6 h-6 rounded-full bg-coconut-100 text-coconut-800 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                            <span class="text-sm font-semibold text-gray-800 truncate">${escapeHtml(item)}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="startMasterItemEdit(${idx})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-xs font-bold transition flex items-center gap-1" title="மாற்று">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                <span>மாற்று</span>
-                            </button>
-                            <button type="button" onclick="deleteMasterItem(${idx})" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition" title="நீக்கு">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-            if (editingMasterIndex !== null) {
-                const editInput = document.getElementById(`editMasterItemInput_${editingMasterIndex}`);
-                if (editInput) {
-                    editInput.focus();
-                    editInput.select();
-                }
-            }
-        }
-
-        function addMasterItem() {
-            if (activeMasterTab === 'sheets') return;
-            const input = document.getElementById('newMasterItemInput');
-            const value = input.value.trim();
-
-            if (!value) {
-                showToast('தயவுசெய்து ஒரு பெயரை உள்ளிடவும்!', true);
-                input.focus();
-                return;
-            }
-
-            if (!Array.isArray(masterData[activeMasterTab])) {
-                masterData[activeMasterTab] = [];
-            }
-
-            const exists = masterData[activeMasterTab].some(
-                item => item.trim().toLowerCase() === value.toLowerCase()
-            );
-            if (exists) {
-                showToast('இந்தப் பெயர் ஏற்கனவே பட்டியலில் உள்ளது!', true);
-                input.focus();
-                return;
-            }
-
-            masterData[activeMasterTab].push(value);
-            saveMasterData();
-            populateSelects(true);
-            input.value = '';
-            renderMasterItemsList();
-            showToast('புதிய பெயர் சேர்க்கப்பட்டு சேமிக்கப்பட்டது!');
-        }
-
-        function startMasterItemEdit(idx) {
-            editingMasterIndex = idx;
-            renderMasterItemsList();
-        }
-
-        function cancelMasterItemEdit() {
-            editingMasterIndex = null;
-            renderMasterItemsList();
-        }
-
-        function saveMasterItemEdit(idx) {
-            const editInput = document.getElementById(`editMasterItemInput_${idx}`);
-            if (!editInput) return;
-            const newValue = editInput.value.trim();
-
-            if (!newValue) {
-                showToast('பெயர் காலியாக இருக்கக் கூடாது!', true);
-                editInput.focus();
-                return;
-            }
-
-            const items = masterData[activeMasterTab];
-            const duplicate = items.some(
-                (item, i) => i !== idx && item.trim().toLowerCase() === newValue.toLowerCase()
-            );
-            if (duplicate) {
-                showToast('இந்தப் பெயர் ஏற்கனவே பட்டியலில் உள்ளது!', true);
-                editInput.focus();
-                return;
-            }
-
-            items[idx] = newValue;
-            editingMasterIndex = null;
-            saveMasterData();
-            populateSelects(true);
-            renderMasterItemsList();
-            showToast('பெயர் மாற்றப்பட்டு சேமிக்கப்பட்டது!');
-        }
-
-        function deleteMasterItem(idx) {
-            const items = masterData[activeMasterTab];
-            if (!Array.isArray(items) || idx < 0 || idx >= items.length) return;
-            const targetName = items[idx];
-            openConfirmModal(`"${targetName}" என்பதைப் பட்டியலில் இருந்து நீக்க வேண்டுமா?`, () => {
-                masterData[activeMasterTab].splice(idx, 1);
-                editingMasterIndex = null;
-                saveMasterData();
-                populateSelects(true);
-                renderMasterItemsList();
-                showToast('பட்டியலில் இருந்து நீக்கப்பட்டு சேமிக்கப்பட்டது!');
-            });
-        }
-
-        function autoSyncRecordToSheet(payload) {
-            if (!sheetAutoSync || !sheetScriptUrl) return;
-            postPayloadToSheet(payload).catch(err => {
-                console.error('Auto sync error:', err);
-            });
-        }
-
-        async function syncTodayToSheet() {
-            if (!sheetScriptUrl) {
-                showToast('முதலில் Apps Script URL-ஐச் சேமிக்கவும்!', true);
-                return;
-            }
-            const list = allRecordsByDate[currentDate] || [];
-            if (list.length === 0) {
-                showToast('இந்த தேதியில் அனுப்ப பதிவுகள் இல்லை', true);
-                return;
-            }
-            const payload = {
-                action: 'sync_day',
-                records: list.map(r => ({ ...r, date: currentDate, action: 'sync' }))
-            };
-            try {
-                await postPayloadToSheet(payload);
-                showToast('தரவுகள் Google Sheet-க்கு அனுப்பப்பட்டன!');
-            } catch (e) {
-                showToast('அனுப்புவதில் பிழை ஏற்பட்டது!', true);
-            }
-        }
-
-        function toggleAppsScriptCode() {
-            const box = document.getElementById('appsScriptCodeBox');
-            box.classList.toggle('hidden');
-        }
-
-        function copyAppsScriptCode() {
-            const code = document.getElementById('appsScriptCodeText').textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = code;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Apps Script கோடு நகலெடுக்கப்பட்டது!');
-            } catch (err) {
-                showToast('நகலெடுக்க முடியவில்லை!', true);
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // --- Excel (CSV) Export with UTF-8 BOM ---
-        function openExportModal() {
-            document.getElementById('exportModal').classList.remove('hidden');
-        }
-
-        function closeExportModal() {
-            document.getElementById('exportModal').classList.add('hidden');
-        }
-
-        function csvEscape(value) {
-            const str = String(value ?? '');
-            return `"${str.replace(/"/g, '""')}"`;
-        }
-
-        function downloadCSV(scope) {
-            const rows = [];
-            rows.push(['தேதி', 'நேரம்', 'லைன்', 'வண்டி நம்பர்', 'டிரைவர்', 'தேங்காய் எண்ணிக்கை', 'குறிப்பு'].map(csvEscape).join(','));
-
-            if (scope === 'today') {
-                const list = allRecordsByDate[currentDate] || [];
-                list.forEach(r => {
-                    rows.push([currentDate, r.time || '', r.line, r.vehicle, r.driver, r.count, r.notes || ''].map(csvEscape).join(','));
-                });
-            } else {
-                const sortedDates = Object.keys(allRecordsByDate).sort();
-                sortedDates.forEach(dateKey => {
-                    const list = allRecordsByDate[dateKey] || [];
-                    list.forEach(r => {
-                        rows.push([dateKey, r.time || '', r.line, r.vehicle, r.driver, r.count, r.notes || ''].map(csvEscape).join(','));
-                    });
-                });
-            }
-
-            if (rows.length === 1) {
-                showToast('பதிவிறக்க பதிவுகள் எதுவும் இல்லை', true);
-                closeExportModal();
-                return;
-            }
-
-            const csvContent = '\uFEFF' + rows.join('\r\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = scope === 'today' ? `thengai-kanakku-${currentDate}.csv` : `thengai-kanakku-all.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            closeExportModal();
-            showToast('Excel (CSV) பதிவிறக்கம் செய்யப்பட்டது!');
-        }
-
-        // --- App Initialization ---
-        window.addEventListener('DOMContentLoaded', () => {
-            loadData();
-            populateSelects(false);
-            updateDateUI();
-            lucide.createIcons();
+        return `${parts[2]} ${months[parts[1] - 1]} ${parts[0]}, ${days[dt.getDay()]}`;
+      }
+
+      function getCurrentTime() {
+        return new Date().toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
         });
-    </script>
+      }
+
+      function formatNum(n) {
+        return Number(n || 0).toLocaleString("en-IN");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Toast Notification
+      function showToast(msg, isError) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.className =
+          "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-xl whitespace-nowrap toast-show " +
+          (isError ? "bg-red-700" : "bg-gray-900");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add("hidden");
+        }, 2500);
+      }
+
+      // Confirm Modal
+      function openConfirm(text, onOk) {
+        document.getElementById("confirmText").textContent = text;
+        confirmCallback = onOk;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+
+      function closeConfirm() {
+        document.getElementById("confirmModal").classList.add("hidden");
+        confirmCallback = null;
+      }
+
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+      document.getElementById("confirmOkBtn").addEventListener("click", function () {
+        if (typeof confirmCallback === "function") {
+          confirmCallback();
+        }
+        closeConfirm();
+      });
+
+      // Signature for code defaults
+      function getCodeSignature() {
+        return JSON.stringify({
+          l: DEFAULT_LINES,
+          v: DEFAULT_VEHICLES,
+          d: DEFAULT_DRIVERS,
+        });
+      }
+
+      // Save Master Lists safely
+      function saveMasterLists() {
+        try {
+          localStorage.setItem(KEY_MASTER, JSON.stringify(masterLists));
+        } catch (err) {
+          console.error("Failed to save master lists:", err);
+        }
+      }
+
+      // Save Records safely
+      function saveRecords() {
+        try {
+          localStorage.setItem(KEY_RECORDS, JSON.stringify(recordsByDate));
+        } catch (err) {
+          console.error("Failed to save records:", err);
+        }
+      }
+
+      // Load All Data safely with automatic code-signature sync
+      function loadAllData() {
+        // 1. Load daily records
+        try {
+          const rawRecords = localStorage.getItem(KEY_RECORDS);
+          if (rawRecords) {
+            const parsed = JSON.parse(rawRecords);
+            if (parsed && typeof parsed === "object") {
+              recordsByDate = parsed;
+            }
+          }
+        } catch (err) {
+          console.error("Error loading records:", err);
+          recordsByDate = {};
+        }
+
+        // 2. Load master lists (auto-update if missing or code signature changed)
+        try {
+          const currentSig = getCodeSignature();
+          const savedSig = localStorage.getItem(KEY_SIGNATURE);
+          const rawMaster = localStorage.getItem(KEY_MASTER);
+
+          if (!rawMaster || savedSig !== currentSig) {
+            masterLists = {
+              lines: DEFAULT_LINES.slice(),
+              vehicles: DEFAULT_VEHICLES.slice(),
+              drivers: DEFAULT_DRIVERS.slice(),
+            };
+            saveMasterLists();
+            localStorage.setItem(KEY_SIGNATURE, currentSig);
+          } else {
+            const parsedMaster = JSON.parse(rawMaster);
+            masterLists = {
+              lines: Array.isArray(parsedMaster.lines) && parsedMaster.lines.length > 0 ? parsedMaster.lines : DEFAULT_LINES.slice(),
+              vehicles: Array.isArray(parsedMaster.vehicles) && parsedMaster.vehicles.length > 0 ? parsedMaster.vehicles : DEFAULT_VEHICLES.slice(),
+              drivers: Array.isArray(parsedMaster.drivers) && parsedMaster.drivers.length > 0 ? parsedMaster.drivers : DEFAULT_DRIVERS.slice(),
+            };
+          }
+        } catch (err) {
+          console.error("Error loading master lists:", err);
+          masterLists = {
+            lines: DEFAULT_LINES.slice(),
+            vehicles: DEFAULT_VEHICLES.slice(),
+            drivers: DEFAULT_DRIVERS.slice(),
+          };
+        }
+
+        // 3. Load Google Sheets settings
+        try {
+          sheetUrl = localStorage.getItem(KEY_SHEET_URL) || "";
+          autoSync = localStorage.getItem(KEY_AUTO_SYNC) === "true";
+          document.getElementById("sheetUrlInput").value = sheetUrl;
+          document.getElementById("autoSyncCheckbox").checked = autoSync;
+        } catch (err) {
+          console.error("Error loading sheet settings:", err);
+        }
+      }
+
+      // GUARANTEED DROPDOWN POPULATION
+      function populateDropdowns(keepSelection) {
+        const fillSelect = function (id, items, fallbackItems) {
+          const select = document.getElementById(id);
+          if (!select) return;
+          const prevVal = keepSelection ? select.value : "";
+          const list = Array.isArray(items) && items.length > 0 ? items : fallbackItems;
+          select.innerHTML = "";
+          list.forEach(function (item) {
+            const opt = document.createElement("option");
+            opt.value = item;
+            opt.textContent = item;
+            select.appendChild(opt);
+          });
+          if (prevVal && list.indexOf(prevVal) !== -1) {
+            select.value = prevVal;
+          }
+        };
+
+        fillSelect("lineSelect", masterLists.lines, DEFAULT_LINES);
+        fillSelect("vehicleSelect", masterLists.vehicles, DEFAULT_VEHICLES);
+        fillSelect("driverSelect", masterLists.drivers, DEFAULT_DRIVERS);
+      }
+
+      // Update Date UI
+      function updateDateUI() {
+        document.getElementById("dateInput").value = selectedDate;
+        document.getElementById("displayTamilDate").textContent = formatTamilDate(selectedDate);
+        const badge = document.getElementById("headerDateBadge");
+        if (selectedDate === getTodayISO()) {
+          badge.textContent = "இன்று";
+        } else {
+          badge.textContent = selectedDate;
+        }
+        renderEntries();
+        renderSummary();
+      }
+
+      // Date Navigation
+      function shiftDate(days) {
+        const parts = selectedDate.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + days);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const d = String(dt.getDate()).padStart(2, "0");
+        selectedDate = `${y}-${m}-${d}`;
+        resetEntryForm();
+        updateDateUI();
+      }
+
+      document.getElementById("prevDayBtn").addEventListener("click", function () { shiftDate(-1); });
+      document.getElementById("nextDayBtn").addEventListener("click", function () { shiftDate(1); });
+      document.getElementById("todayBtn").addEventListener("click", function () {
+        selectedDate = getTodayISO();
+        resetEntryForm();
+        updateDateUI();
+      });
+      document.getElementById("dateInput").addEventListener("change", function (e) {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          resetEntryForm();
+          updateDateUI();
+        }
+      });
+
+      // Main Navigation Tabs
+      const navButtons = document.querySelectorAll(".nav-tab");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      navButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          navButtons.forEach(function (b) {
+            if (b.getAttribute("data-tab") === target) {
+              b.className = "nav-tab flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-palm-700 text-palm-800 bg-palm-50/60 transition";
+            } else {
+              b.className = "nav-tab flex-1 py-3 px-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition";
+            }
+          });
+          tabPanels.forEach(function (p) {
+            if (p.id === "tab-" + target) {
+              p.classList.remove("hidden");
+            } else {
+              p.classList.add("hidden");
+            }
+          });
+          if (target === "summary") {
+            renderSummary();
+          } else if (target === "settings") {
+            renderMasterListUI();
+          }
+        });
+      });
+
+      // Reset Entry Form
+      function resetEntryForm() {
+        document.getElementById("editEntryId").value = "";
+        document.getElementById("countInput").value = "";
+        document.getElementById("noteInput").value = "";
+        document.getElementById("formHeading").textContent = "➕ கணக்கு பதிவு";
+        document.getElementById("saveEntryBtn").textContent = "💾 சேமி";
+        document.getElementById("cancelEditBtn").classList.add("hidden");
+      }
+
+      document.getElementById("clearFormBtn").addEventListener("click", resetEntryForm);
+      document.getElementById("cancelEditBtn").addEventListener("click", resetEntryForm);
+
+      // Save / Update Entry
+      document.getElementById("entryForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const editId = document.getElementById("editEntryId").value;
+        const line = document.getElementById("lineSelect").value;
+        const vehicle = document.getElementById("vehicleSelect").value;
+        const driver = document.getElementById("driverSelect").value;
+        const count = parseInt(document.getElementById("countInput").value, 10);
+        const note = document.getElementById("noteInput").value.trim();
+
+        if (!line || !vehicle || !driver || !count || count < 1) {
+          showToast("தயவுசெய்து அனைத்து விவரங்களையும் உள்ளிடவும்!", true);
+          return;
+        }
+
+        if (!Array.isArray(recordsByDate[selectedDate])) {
+          recordsByDate[selectedDate] = [];
+        }
+
+        let savedRecord = null;
+        if (editId) {
+          const idx = recordsByDate[selectedDate].findIndex(function (r) { return r.id === editId; });
+          if (idx !== -1) {
+            recordsByDate[selectedDate][idx] = Object.assign({}, recordsByDate[selectedDate][idx], {
+              line: line,
+              vehicle: vehicle,
+              driver: driver,
+              count: count,
+              note: note,
+            });
+            savedRecord = recordsByDate[selectedDate][idx];
+          }
+          showToast("பதிவு புதுப்பிக்கப்பட்டது!");
+        } else {
+          savedRecord = {
+            id: "rec_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            time: getCurrentTime(),
+            line: line,
+            vehicle: vehicle,
+            driver: driver,
+            count: count,
+            note: note,
+          };
+          recordsByDate[selectedDate].unshift(savedRecord);
+          showToast("பதிவு சேமிக்கப்பட்டது!");
+        }
+
+        saveRecords();
+        resetEntryForm();
+        renderEntries();
+        renderSummary();
+
+        // Auto Sync to Google Sheets if enabled
+        if (autoSync && sheetUrl && savedRecord) {
+          sendToSheet({
+            date: selectedDate,
+            time: savedRecord.time,
+            line: savedRecord.line,
+            vehicle: savedRecord.vehicle,
+            driver: savedRecord.driver,
+            count: savedRecord.count,
+            note: savedRecord.note,
+            id: savedRecord.id,
+          }, true);
+        }
+      });
+
+      // Render Today's Entries List
+      function renderEntries() {
+        const list = recordsByDate[selectedDate] || [];
+        const total = list.reduce(function (sum, r) { return sum + Number(r.count || 0); }, 0);
+
+        document.getElementById("entryTotalRows").textContent = formatNum(list.length);
+        document.getElementById("entryTotalCount").textContent = formatNum(total);
+        document.getElementById("listCountBadge").textContent = list.length;
+
+        const container = document.getElementById("entriesListContainer");
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="py-8 text-center text-gray-500 text-sm">' +
+            '<div class="text-3xl mb-2">🥥</div>' +
+            '<p class="font-bold text-gray-700">இந்த தேதியில் பதிவுகள் இல்லை</p>' +
+            '<p class="text-xs mt-1">மேலே உள்ள படிவத்தில் புதிய கணக்கைச் சேர்க்கவும்.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = "";
+        list.forEach(function (r) {
+          const card = document.createElement("div");
+          card.className = "bg-[#fbfaf5] border border-palm-100 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm";
+          card.innerHTML =
+            '<div class="space-y-1 flex-1 min-w-0">' +
+            '  <div class="flex flex-wrap items-center gap-1.5">' +
+            '    <span class="px-2 py-0.5 rounded-md bg-palm-700 text-white text-[11px] font-bold">' + escapeHtml(r.line) + '</span>' +
+            '    <span class="text-[11px] text-gray-500 font-medium">🕒 ' + escapeHtml(r.time || "") + '</span>' +
+            '  </div>' +
+            '  <div class="text-xs sm:text-sm text-gray-800 flex flex-wrap gap-x-3 gap-y-0.5">' +
+            '    <span class="font-bold">🚚 ' + escapeHtml(r.vehicle) + '</span>' +
+            '    <span class="font-medium text-gray-700">👤 ' + escapeHtml(r.driver) + '</span>' +
+            '  </div>' +
+            (r.note ? '<p class="text-xs text-gray-600 bg-white px-2 py-1 rounded-lg border border-gray-200 inline-block">📝 ' + escapeHtml(r.note) + '</p>' : '') +
+            '</div>' +
+            '<div class="text-right shrink-0 flex flex-col items-end gap-2">' +
+            '  <div class="bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">' +
+            '    <p class="text-base font-extrabold text-amber-900 leading-none">' + formatNum(r.count) + '</p>' +
+            '    <p class="text-[10px] font-bold text-amber-700 mt-0.5">காய்</p>' +
+            '  </div>' +
+            '  <div class="flex gap-1">' +
+            '    <button type="button" data-action="edit" data-id="' + r.id + '" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100">திருத்து</button>' +
+            '    <button type="button" data-action="delete" data-id="' + r.id + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100">நீக்கு</button>' +
+            '  </div>' +
+            '</div>';
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll("button[data-action]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const action = btn.getAttribute("data-action");
+            const id = btn.getAttribute("data-id");
+            if (action === "edit") {
+              startEditEntry(id);
+            } else if (action === "delete") {
+              openConfirm("இந்தத் தேங்காய் பதிவை நீக்க வேண்டுமா?", function () {
+                recordsByDate[selectedDate] = (recordsByDate[selectedDate] || []).filter(function (r) { return r.id !== id; });
+                saveRecords();
+                renderEntries();
+                renderSummary();
+                showToast("பதிவு நீக்கப்பட்டது!");
+              });
+            }
+          });
+        });
+      }
+
+      function startEditEntry(id) {
+        const list = recordsByDate[selectedDate] || [];
+        const rec = list.find(function (r) { return r.id === id; });
+        if (!rec) return;
+
+        populateDropdowns(false);
+        const lineSel = document.getElementById("lineSelect");
+        const vehSel = document.getElementById("vehicleSelect");
+        const drvSel = document.getElementById("driverSelect");
+
+        if (Array.from(lineSel.options).some(function (o) { return o.value === rec.line; })) lineSel.value = rec.line;
+        if (Array.from(vehSel.options).some(function (o) { return o.value === rec.vehicle; })) vehSel.value = rec.vehicle;
+        if (Array.from(drvSel.options).some(function (o) { return o.value === rec.driver; })) drvSel.value = rec.driver;
+
+        document.getElementById("editEntryId").value = rec.id;
+        document.getElementById("countInput").value = rec.count;
+        document.getElementById("noteInput").value = rec.note || "";
+        document.getElementById("formHeading").textContent = "✏️ பதிவைத் திருத்து";
+        document.getElementById("saveEntryBtn").textContent = "💾 புதுப்பி";
+        document.getElementById("cancelEditBtn").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Build Tamil Report Text
+      function buildReportText() {
+        const list = recordsByDate[selectedDate] || [];
+        const total = list.reduce(function (sum, r) { return sum + Number(r.count || 0); }, 0);
+        const byLine = {};
+        list.forEach(function (r) {
+          byLine[r.line] = (byLine[r.line] || 0) + Number(r.count || 0);
+        });
+
+        let text = "🥥 *தேங்காய் கணக்கு*\n";
+        text += "📅 தேதி: " + formatTamilDate(selectedDate) + " (" + selectedDate + ")\n";
+        text += "------------------------\n";
+
+        if (list.length === 0) {
+          text += "பதிவுகள் எதுவும் இல்லை.\n";
+          return text;
+        }
+
+        text += "*லைன் வாரியான சுருக்கம்:*\n";
+        Object.keys(byLine).forEach(function (ln) {
+          text += "• " + ln + ": " + formatNum(byLine[ln]) + "\n";
+        });
+        text += "------------------------\n";
+        text += "*விவரம்:*\n";
+        list.forEach(function (r, idx) {
+          text += (idx + 1) + ". " + r.line + " | " + r.vehicle + " | " + r.driver + " | *" + formatNum(r.count) + "*";
+          if (r.note) text += " (" + r.note + ")";
+          text += "\n";
+        });
+        text += "------------------------\n";
+        text += "✅ *மொத்த தேங்காய்: " + formatNum(total) + "* (" + list.length + " பதிவுகள்)";
+        return text;
+      }
+
+      // Render Summary Tab
+      function renderSummary() {
+        const list = recordsByDate[selectedDate] || [];
+        const total = list.reduce(function (sum, r) { return sum + Number(r.count || 0); }, 0);
+
+        document.getElementById("summaryDateLabel").textContent = formatTamilDate(selectedDate);
+        document.getElementById("summaryGrandTotal").textContent = formatNum(total);
+        document.getElementById("summaryRowCount").textContent = list.length;
+
+        const container = document.getElementById("lineSummaryContainer");
+        if (list.length === 0) {
+          container.innerHTML = '<p class="text-center text-sm text-gray-500 py-4">இந்த தேதியில் பதிவுகள் இல்லை.</p>';
+        } else {
+          const byLine = {};
+          const countByLine = {};
+          list.forEach(function (r) {
+            byLine[r.line] = (byLine[r.line] || 0) + Number(r.count || 0);
+            countByLine[r.line] = (countByLine[r.line] || 0) + 1;
+          });
+          container.innerHTML = "";
+          Object.keys(byLine).forEach(function (ln) {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between bg-palm-50 border border-palm-100 rounded-xl px-3.5 py-2.5";
+            row.innerHTML =
+              '<div>' +
+              '  <p class="text-sm font-bold text-palm-900">' + escapeHtml(ln) + '</p>' +
+              '  <p class="text-[11px] text-palm-700">' + countByLine[ln] + ' பதிவுகள்</p>' +
+              '</div>' +
+              '<span class="text-lg font-extrabold text-amber-800">' + formatNum(byLine[ln]) + '</span>';
+            container.appendChild(row);
+          });
+        }
+
+        document.getElementById("reportPreviewBox").textContent = buildReportText();
+      }
+
+      // Copy Utility
+      function copyText(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (err) {
+          showToast("நகலெடுக்க முடியவில்லை!", true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("copyReportBtn").addEventListener("click", function () {
+        copyText(buildReportText(), "அறிக்கை நகலெடுக்கப்பட்டது!");
+      });
+
+      document.getElementById("shareWhatsappBtn").addEventListener("click", function () {
+        const url = "https://wa.me/?text=" + encodeURIComponent(buildReportText());
+        window.open(url, "_blank");
+      });
+
+      // CSV Export (UTF-8 BOM for Excel Tamil support)
+      function csvCell(val) {
+        return '"' + String(val == null ? "" : val).replace(/"/g, '""') + '"';
+      }
+
+      function exportCSV(mode) {
+        const rows = [];
+        rows.push(["தேதி", "நேரம்", "லைன்", "வண்டி நம்பர்", "டிரைவர்", "தேங்காய் எண்ணிக்கை", "குறிப்பு"].map(csvCell).join(","));
+
+        if (mode === "today") {
+          (recordsByDate[selectedDate] || []).forEach(function (r) {
+            rows.push([selectedDate, r.time || "", r.line, r.vehicle, r.driver, r.count, r.note || ""].map(csvCell).join(","));
+          });
+        } else {
+          Object.keys(recordsByDate).sort().forEach(function (dt) {
+            (recordsByDate[dt] || []).forEach(function (r) {
+              rows.push([dt, r.time || "", r.line, r.vehicle, r.driver, r.count, r.note || ""].map(csvCell).join(","));
+            });
+          });
+        }
+
+        if (rows.length === 1) {
+          showToast("பதிவிறக்கம் செய்ய பதிவுகள் இல்லை!", true);
+          return;
+        }
+
+        const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = mode === "today" ? "thengai-kanakku-" + selectedDate + ".csv" : "thengai-kanakku-all.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Excel (CSV) பதிவிறக்கம் ஆனது!");
+      }
+
+      document.getElementById("exportTodayCsvBtn").addEventListener("click", function () { exportCSV("today"); });
+      document.getElementById("exportAllCsvBtn").addEventListener("click", function () { exportCSV("all"); });
+
+      // ===================== SETTINGS: MASTER LISTS =====================
+      const listTabBtns = document.querySelectorAll(".list-tab");
+      listTabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeListTab = btn.getAttribute("data-list-tab");
+          editingListIndex = null;
+          listTabBtns.forEach(function (b) {
+            if (b.getAttribute("data-list-tab") === activeListTab) {
+              b.className = "list-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-palm-700 text-palm-800 bg-white transition";
+            } else {
+              b.className = "list-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition";
+            }
+          });
+          const placeholders = {
+            lines: "புதிய லைன் பெயரை உள்ளிடவும்...",
+            vehicles: "புதிய வண்டி நம்பரை உள்ளிடவும்...",
+            drivers: "புதிய டிரைவர் பெயரை உள்ளிடவும்...",
+          };
+          document.getElementById("newMasterItemInput").placeholder = placeholders[activeListTab];
+          renderMasterListUI();
+        });
+      });
+
+      function renderMasterListUI() {
+        const container = document.getElementById("masterItemsList");
+        const items = masterLists[activeListTab] || [];
+        container.innerHTML = "";
+
+        if (items.length === 0) {
+          container.innerHTML = '<p class="text-center text-xs text-gray-500 py-4">பட்டியல் காலியாக உள்ளது.</p>';
+          return;
+        }
+
+        items.forEach(function (name, idx) {
+          const row = document.createElement("div");
+          if (editingListIndex === idx) {
+            row.className = "flex items-center gap-2 bg-white border border-palm-400 rounded-xl p-2";
+            row.innerHTML =
+              '<input type="text" id="editListInput" value="' + escapeHtml(name) + '" class="flex-1 h-9 px-2.5 rounded-lg border border-gray-300 text-sm outline-none focus:border-palm-500" />' +
+              '<button type="button" id="saveListEditBtn" class="h-9 px-3 bg-emerald-600 text-white text-xs font-bold rounded-lg">சேமி</button>' +
+              '<button type="button" id="cancelListEditBtn" class="h-9 px-2.5 bg-gray-100 text-gray-700 text-xs font-semibold rounded-lg">ரத்து</button>';
+            container.appendChild(row);
+            const inp = row.querySelector("#editListInput");
+            inp.focus();
+            row.querySelector("#saveListEditBtn").addEventListener("click", function () {
+              const val = inp.value.trim();
+              if (!val) { showToast("பெயர் காலியாக இருக்கக் கூடாது!", true); return; }
+              masterLists[activeListTab][idx] = val;
+              editingListIndex = null;
+              saveMasterLists();
+              populateDropdowns(true);
+              renderMasterListUI();
+              showToast("மாற்றப்பட்டது!");
+            });
+            row.querySelector("#cancelListEditBtn").addEventListener("click", function () {
+              editingListIndex = null;
+              renderMasterListUI();
+            });
+          } else {
+            row.className = "flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm";
+            row.innerHTML =
+              '<div class="flex items-center gap-2 min-w-0">' +
+              '  <span class="w-6 h-6 rounded-full bg-palm-100 text-palm-800 text-[11px] font-bold flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+              '  <span class="text-sm font-semibold text-gray-800 truncate">' + escapeHtml(name) + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+              '  <button type="button" data-list-action="edit" data-idx="' + idx + '" class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-bold">மாற்று</button>' +
+              '  <button type="button" data-list-action="delete" data-idx="' + idx + '" class="px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-lg text-xs font-bold">நீக்கு</button>' +
+              '</div>';
+            container.appendChild(row);
+          }
+        });
+
+        container.querySelectorAll("button[data-list-action]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const act = btn.getAttribute("data-list-action");
+            const idx = Number(btn.getAttribute("data-idx"));
+            if (act === "edit") {
+              editingListIndex = idx;
+              renderMasterListUI();
+            } else if (act === "delete") {
+              const target = masterLists[activeListTab][idx];
+              openConfirm('"' + target + '" என்பதை நீக்க வேண்டுமா?', function () {
+                masterLists[activeListTab].splice(idx, 1);
+                saveMasterLists();
+                populateDropdowns(true);
+                renderMasterListUI();
+                showToast("பட்டியலில் இருந்து நீக்கப்பட்டது!");
+              });
+            }
+          });
+        });
+      }
+
+      document.getElementById("addMasterItemBtn").addEventListener("click", function () {
+        const inp = document.getElementById("newMasterItemInput");
+        const val = inp.value.trim();
+        if (!val) {
+          showToast("தயவுசெய்து ஒரு பெயரை உள்ளிடவும்!", true);
+          inp.focus();
+          return;
+        }
+        if (masterLists[activeListTab].indexOf(val) !== -1) {
+          showToast("இந்தப் பெயர் ஏற்கனவே உள்ளது!", true);
+          return;
+        }
+        masterLists[activeListTab].push(val);
+        inp.value = "";
+        saveMasterLists();
+        populateDropdowns(true);
+        renderMasterListUI();
+        showToast("புதிய பெயர் சேர்க்கப்பட்டது!");
+      });
+
+      document.getElementById("resetDefaultsBtn").addEventListener("click", function () {
+        openConfirm("லைன், வண்டி, டிரைவர் பட்டியல்களை கோடிங்கில் உள்ளபடி மீட்டமைக்க வேண்டுமா?", function () {
+          masterLists = {
+            lines: DEFAULT_LINES.slice(),
+            vehicles: DEFAULT_VEHICLES.slice(),
+            drivers: DEFAULT_DRIVERS.slice(),
+          };
+          saveMasterLists();
+          localStorage.setItem(KEY_SIGNATURE, getCodeSignature());
+          editingListIndex = null;
+          populateDropdowns(false);
+          renderMasterListUI();
+          showToast("கோடிங் பட்டியலுக்கு மீட்டமைக்கப்பட்டது!");
+        });
+      });
+
+      // ===================== SETTINGS: GOOGLE SHEETS =====================
+      function sendToSheet(payload, silent) {
+        if (!sheetUrl) {
+          if (!silent) showToast("முதலில் Apps Script URL-ஐச் சேமிக்கவும்!", true);
+          return;
+        }
+        fetch(sheetUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then(function () {
+            if (!silent) showToast("Google Sheet-க்கு அனுப்பப்பட்டது!");
+          })
+          .catch(function (err) {
+            console.error("Sheet sync error:", err);
+            if (!silent) showToast("ஒத்திசைப்பதில் பிழை ஏற்பட்டது!", true);
+          });
+      }
+
+      document.getElementById("saveSheetUrlBtn").addEventListener("click", function () {
+        sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+        autoSync = document.getElementById("autoSyncCheckbox").checked;
+        try {
+          localStorage.setItem(KEY_SHEET_URL, sheetUrl);
+          localStorage.setItem(KEY_AUTO_SYNC, String(autoSync));
+        } catch (err) {
+          console.error(err);
+        }
+        showToast("Google Sheets அமைப்பு சேமிக்கப்பட்டது!");
+      });
+
+      document.getElementById("autoSyncCheckbox").addEventListener("change", function (e) {
+        autoSync = e.target.checked;
+        try {
+          localStorage.setItem(KEY_AUTO_SYNC, String(autoSync));
+        } catch (err) {
+          console.error(err);
+        }
+      });
+
+      document.getElementById("syncNowBtn").addEventListener("click", function () {
+        const list = recordsByDate[selectedDate] || [];
+        if (list.length === 0) {
+          showToast("இந்த தேதியில் அனுப்ப பதிவுகள் இல்லை!", true);
+          return;
+        }
+        sendToSheet({
+          records: list.map(function (r) {
+            return {
+              date: selectedDate,
+              time: r.time || "",
+              line: r.line,
+              vehicle: r.vehicle,
+              driver: r.driver,
+              count: r.count,
+              note: r.note || "",
+              id: r.id,
+            };
+          }),
+        }, false);
+      });
+
+      document.getElementById("toggleScriptCodeBtn").addEventListener("click", function () {
+        document.getElementById("scriptCodeContainer").classList.toggle("hidden");
+      });
+
+      document.getElementById("copyScriptCodeBtn").addEventListener("click", function () {
+        copyText(document.getElementById("appsScriptCode").textContent, "Apps Script கோடு நகலெடுக்கப்பட்டது!");
+      });
+
+      // ===================== INITIALIZE APP =====================
+      loadAllData();
+      populateDropdowns(false);
+      updateDateUI();
+      renderMasterListUI();
+    });
+  </script>
 </body>
 </html>
