@@ -1,4 +1,4 @@
-#<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ta">
 <head>
     <meta charset="UTF-8">
@@ -312,14 +312,15 @@
 
             <!-- Add New Item Form (for lines/vehicles/drivers) -->
             <div id="masterAddFormContainer" class="p-4 border-b border-gray-100 bg-white">
-                <form onsubmit="addMasterItem(event)" class="flex gap-2">
-                    <input type="text" id="newMasterItemInput" required placeholder="புதிய பெயரை உள்ளிடவும்..."
+                <div class="flex gap-2">
+                    <input type="text" id="newMasterItemInput" placeholder="புதிய பெயரை உள்ளிடவும்..."
+                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); addMasterItem(); }"
                         class="flex-1 h-11 px-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 outline-none text-sm font-medium">
-                    <button type="submit" class="h-11 px-4 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center gap-1 whitespace-nowrap">
+                    <button type="button" onclick="addMasterItem()" class="h-11 px-4 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center gap-1 whitespace-nowrap">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         சேர்
                     </button>
-                </form>
+                </div>
             </div>
 
             <!-- Existing Items List (for lines/vehicles/drivers) -->
@@ -406,6 +407,13 @@
             </div>
 
             <div class="p-3 bg-white border-t border-gray-200 text-right">
+                <button type="button" onclick="closeMasterModal()" class="px-5 py-2 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition">
+                    முடிந்தது
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Export CSV Modal -->
     <div id="exportModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-backdrop p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center space-y-4">
@@ -460,7 +468,7 @@
     <script>
         // --- Storage Keys ---
         const STORAGE_KEY_RECORDS = 'thenga_kanakku_records_v1';
-        const STORAGE_KEY_MASTER = 'thenga_kanakku_master_v2';
+        const STORAGE_KEY_MASTER = 'thengai_kanakku_master_v3';
         const STORAGE_KEY_SHEET_URL = 'sheetScriptUrl';
         const STORAGE_KEY_AUTO_SYNC = 'sheetAutoSync';
         const DEFAULT_MASTER_DATA = {
@@ -472,10 +480,10 @@
                 'அக்கரை லைன்'
             ],
             vehicles: [
-                'TN 88 AX 0614',
-                'TN 42 CD 5678',
+                'TN 33 AB 1234',
+                'TN 33 CD 5678',
                 'TN 33 EF 9012',
-                'TN 41 GH 3456'
+                'TN 33 GH 3456'
             ],
             drivers: [
                 'கண்ணன்',
@@ -494,6 +502,7 @@
         let allRecordsByDate = {}; // { "YYYY-MM-DD": [ {id, line, vehicle, driver, count, notes, time} ] }
         let masterData = { lines: [], vehicles: [], drivers: [] };
         let activeMasterTab = 'lines';
+        let editingMasterIndex = null;
         let pendingDeleteAction = null;
         let sheetScriptUrl = '';
         let sheetAutoSync = false;
@@ -591,22 +600,32 @@
             }
         }
 
-        // --- Date Navigation ---
-        function updateDateUI() {
-            document.getElementById('currentDateInput').value = currentDate;
-            document.getElementById('displayDateText').textContent = formatTamilDate(currentDate);
-            
-            const isToday = currentDate === getTodayISO();
-            const badge = document.getElementById('dateStatusBadge');
-            const todayBtn = document.getElementById('todayBtn');
-            
-            if (isToday) {
-                badge.classList.remove('hidden');
-                todayBtn.classList.add('opacity-60');
-            } else {
-                badge.classList.add('hidden');
-                todayBtn.classList.remove('opacity-60');
+        function saveRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecordsByDate));
+            } catch (e) {
+                showToast('பதிவைச் சேமிப்பதில் பிழை!', true);
             }
+        }
+
+        // --- Confirm Modal Helpers ---
+        function openConfirmModal(message, onConfirm) {
+            document.getElementById('confirmMessage').textContent = message;
+            pendingDeleteAction = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.onclick = () => {
+                const action = pendingDeleteAction;
+                closeConfirmModal();
+                if (typeof action === 'function') action();
+            };
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteAction = null;
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
 
             // Reset form when switching dates so edits don't leak across dates
             resetForm();
@@ -928,6 +947,7 @@
 
         function switchMasterTab(tab) {
             activeMasterTab = tab;
+            editingMasterIndex = null;
             ['lines', 'vehicles', 'drivers', 'sheets'].forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 if (!btn) return;
@@ -958,35 +978,157 @@
 
             const placeholders = {
                 lines: 'புதிய லைன் பெயர் (எ.கா: பழனி லைன்)',
-                vehicles: 'புதிய வண்டி நம்பர் (எ.கா: TN 39 XX 0000)',
+                vehicles: 'புதிய வண்டி நம்பர் (எ.கா: TN 33 XX 0000)',
                 drivers: 'புதிய டிரைவர் பெயர் (எ.கா: குமார்)'
             };
-            document.getElementById('newMasterItemInput').placeholder = placeholders[tab];
+            const inputEl = document.getElementById('newMasterItemInput');
+            inputEl.placeholder = placeholders[tab];
+            inputEl.value = '';
             renderMasterItemsList();
         }
 
-        // --- Google Sheets Integration ---
-        function saveSheetSettings() {
-            const urlVal = document.getElementById('sheetScriptUrlInput').value.trim();
-            const autoVal = document.getElementById('autoSyncToggle').checked;
-            sheetScriptUrl = urlVal;
-            sheetAutoSync = autoVal;
-            try {
-                localStorage.setItem(STORAGE_KEY_SHEET_URL, sheetScriptUrl);
-                localStorage.setItem(STORAGE_KEY_AUTO_SYNC, String(sheetAutoSync));
-                showToast('Google Sheets அமைப்புகள் சேமிக்கப்பட்டன!');
-            } catch (e) {
-                showToast('அமைப்புகளைச் சேமிப்பதில் பிழை!', true);
+        // --- Master List CRUD (Add / Inline Edit / Delete) ---
+        function renderMasterItemsList() {
+            const container = document.getElementById('masterItemsList');
+            if (!container || activeMasterTab === 'sheets') return;
+
+            const items = Array.isArray(masterData[activeMasterTab]) ? masterData[activeMasterTab] : [];
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-xs text-gray-500">
+                        பட்டியல் காலியாக உள்ளது. மேலே புதிய பெயரைச் சேர்க்கவும்.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map((item, idx) => {
+                if (editingMasterIndex === idx) {
+                    return `
+                        <div class="flex items-center gap-2 bg-white border border-coconut-400 rounded-xl p-2 shadow-sm">
+                            <input type="text" id="editMasterItemInput_${idx}" value="${escapeHtml(item)}"
+                                onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveMasterItemEdit(${idx}); } if (event.key === 'Escape') { cancelMasterItemEdit(); }"
+                                class="flex-1 h-9 px-2.5 rounded-lg border border-gray-300 bg-gray-50 focus:bg-white focus:border-coconut-500 outline-none text-sm font-medium">
+                            <button type="button" onclick="saveMasterItemEdit(${idx})" class="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+                                சேமி
+                            </button>
+                            <button type="button" onclick="cancelMasterItemEdit()" class="h-9 px-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition">
+                                ரத்து
+                            </button>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5 shadow-sm">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-6 h-6 rounded-full bg-coconut-100 text-coconut-800 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <span class="text-sm font-semibold text-gray-800 truncate">${escapeHtml(item)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="startMasterItemEdit(${idx})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-xs font-bold transition flex items-center gap-1" title="மாற்று">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>மாற்று</span>
+                            </button>
+                            <button type="button" onclick="deleteMasterItem(${idx})" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition" title="நீக்கு">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            if (editingMasterIndex !== null) {
+                const editInput = document.getElementById(`editMasterItemInput_${editingMasterIndex}`);
+                if (editInput) {
+                    editInput.focus();
+                    editInput.select();
+                }
             }
         }
 
-        function postPayloadToSheet(payload) {
-            if (!sheetScriptUrl) return Promise.resolve(false);
-            return fetch(sheetScriptUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+        function addMasterItem() {
+            if (activeMasterTab === 'sheets') return;
+            const input = document.getElementById('newMasterItemInput');
+            const value = input.value.trim();
+
+            if (!value) {
+                showToast('தயவுசெய்து ஒரு பெயரை உள்ளிடவும்!', true);
+                input.focus();
+                return;
+            }
+
+            if (!Array.isArray(masterData[activeMasterTab])) {
+                masterData[activeMasterTab] = [];
+            }
+
+            const exists = masterData[activeMasterTab].some(
+                item => item.trim().toLowerCase() === value.toLowerCase()
+            );
+            if (exists) {
+                showToast('இந்தப் பெயர் ஏற்கனவே பட்டியலில் உள்ளது!', true);
+                input.focus();
+                return;
+            }
+
+            masterData[activeMasterTab].push(value);
+            saveMasterData();
+            populateSelects(true);
+            input.value = '';
+            renderMasterItemsList();
+            showToast('புதிய பெயர் சேர்க்கப்பட்டு சேமிக்கப்பட்டது!');
+        }
+
+        function startMasterItemEdit(idx) {
+            editingMasterIndex = idx;
+            renderMasterItemsList();
+        }
+
+        function cancelMasterItemEdit() {
+            editingMasterIndex = null;
+            renderMasterItemsList();
+        }
+
+        function saveMasterItemEdit(idx) {
+            const editInput = document.getElementById(`editMasterItemInput_${idx}`);
+            if (!editInput) return;
+            const newValue = editInput.value.trim();
+
+            if (!newValue) {
+                showToast('பெயர் காலியாக இருக்கக் கூடாது!', true);
+                editInput.focus();
+                return;
+            }
+
+            const items = masterData[activeMasterTab];
+            const duplicate = items.some(
+                (item, i) => i !== idx && item.trim().toLowerCase() === newValue.toLowerCase()
+            );
+            if (duplicate) {
+                showToast('இந்தப் பெயர் ஏற்கனவே பட்டியலில் உள்ளது!', true);
+                editInput.focus();
+                return;
+            }
+
+            items[idx] = newValue;
+            editingMasterIndex = null;
+            saveMasterData();
+            populateSelects(true);
+            renderMasterItemsList();
+            showToast('பெயர் மாற்றப்பட்டு சேமிக்கப்பட்டது!');
+        }
+
+        function deleteMasterItem(idx) {
+            const items = masterData[activeMasterTab];
+            if (!Array.isArray(items) || idx < 0 || idx >= items.length) return;
+            const targetName = items[idx];
+            openConfirmModal(`"${targetName}" என்பதைப் பட்டியலில் இருந்து நீக்க வேண்டுமா?`, () => {
+                masterData[activeMasterTab].splice(idx, 1);
+                editingMasterIndex = null;
+                saveMasterData();
+                populateSelects(true);
+                renderMasterItemsList();
+                showToast('பட்டியலில் இருந்து நீக்கப்பட்டு சேமிக்கப்பட்டது!');
             });
         }
 
