@@ -402,11 +402,11 @@
 }</pre>
                     <p class="text-[10px] text-gray-400">
                         Deploy &gt; New deployment &gt; Web app &gt; Execute as: Me &gt; Who has access: Anyone எனத் தேர்ந்தெடுத்து URL-ஐ மேலே ஒட்டவும்.
-                    </p>
-                </div>
-            </div>
-
-            <div class="p-3 bg-white border-t border-gray-200 text-right">
+            <div class="p-3 bg-white border-t border-gray-200 flex items-center justify-between gap-2">
+                <button type="button" onclick="resetMasterToCodeDefaults()" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs rounded-xl border border-amber-300 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    கோடிங் பட்டியலுக்கு மீட்டமை
+                </button>
                 <button type="button" onclick="closeMasterModal()" class="px-5 py-2 bg-coconut-700 hover:bg-coconut-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition">
                     முடிந்தது
                 </button>
@@ -466,41 +466,63 @@
     </div>
 
     <script>
+        // ============================================================
+        // இங்கே மாற்றினால் வெப் ஆப்பில் தானாகவே மாறிவிடும்!
+        // (Edit lines, vehicles, or drivers below and reload the page)
+        // ============================================================
+        const DEFAULT_LINES = [
+            "கிழக்கு லைன்",
+            "மேற்கு விஜி லைன்",
+            "மேற்கு சேகர் லைன்",
+            "மேற்கு ஜெகநாதன் லைன்",
+            "அக்கரை லைன்"
+        ];
+
+        const DEFAULT_VEHICLES = [
+            "TN 33 AB 1234",
+            "TN 33 CD 5678",
+            "TN 39 EF 9012"
+        ];
+
+        const DEFAULT_DRIVERS = [
+            "கண்ணன்",
+            "ராஜாங்கம்",
+            "ரவி",
+            "சரத்குமார்",
+            "சின்னத்தம்பி",
+            "வேலுச்சாமி",
+            "முத்துச்சாமி",
+            "பெரியசாமி"
+        ];
+        // ============================================================
+
         // --- Storage Keys ---
         const STORAGE_KEY_RECORDS = 'thenga_kanakku_records_v1';
         const STORAGE_KEY_MASTER = 'thengai_kanakku_master_v3';
+        const STORAGE_KEY_CODE_SIG = 'thengai_kanakku_code_sig';
         const STORAGE_KEY_SHEET_URL = 'sheetScriptUrl';
         const STORAGE_KEY_AUTO_SYNC = 'sheetAutoSync';
-        const DEFAULT_MASTER_DATA = {
-            lines: [
-                'கிழக்கு லைன்',
-                'மேற்கு விஜி லைன்',
-                'மேற்கு சேகர் லைன்',
-                'மேற்கு ஜெகநாதன் லைன்',
-                'அக்கரை லைன்'
-            ],
-            vehicles: [
-                'TN 33 AB 1234',
-                'TN 33 CD 5678',
-                'TN 33 EF 9012',
-                'TN 33 GH 3456'
-            ],
-            drivers: [
-                'கண்ணன்',
-                'ராஜாங்கம்',
-                'ரவி',
-                'சரத்குமார்',
-                'சின்னத்தம்பி',
-                'வேலுச்சாமி',
-                'முத்துச்சாமி',
-                'பெரியசாமி'
-            ]
-        };
+
+        function getCodeDefaults() {
+            return {
+                lines: [...DEFAULT_LINES],
+                vehicles: [...DEFAULT_VEHICLES],
+                drivers: [...DEFAULT_DRIVERS]
+            };
+        }
+
+        function computeCodeSignature() {
+            return JSON.stringify({
+                l: DEFAULT_LINES,
+                v: DEFAULT_VEHICLES,
+                d: DEFAULT_DRIVERS
+            });
+        }
 
         // --- State ---
         let currentDate = getTodayISO();
         let allRecordsByDate = {}; // { "YYYY-MM-DD": [ {id, line, vehicle, driver, count, notes, time} ] }
-        let masterData = { lines: [], vehicles: [], drivers: [] };
+        let masterData = getCodeDefaults();
         let activeMasterTab = 'lines';
         let editingMasterIndex = null;
         let pendingDeleteAction = null;
@@ -564,20 +586,24 @@
             }
 
             try {
+                const currentSig = computeCodeSignature();
+                const storedSig = localStorage.getItem(STORAGE_KEY_CODE_SIG);
                 const storedMaster = localStorage.getItem(STORAGE_KEY_MASTER);
-                if (storedMaster) {
-                    masterData = JSON.parse(storedMaster);
-                    // Ensure all arrays exist
-                    masterData.lines = Array.isArray(masterData.lines) ? masterData.lines : [...DEFAULT_MASTER_DATA.lines];
-                    masterData.vehicles = Array.isArray(masterData.vehicles) ? masterData.vehicles : [...DEFAULT_MASTER_DATA.vehicles];
-                    masterData.drivers = Array.isArray(masterData.drivers) ? masterData.drivers : [...DEFAULT_MASTER_DATA.drivers];
-                } else {
-                    masterData = JSON.parse(JSON.stringify(DEFAULT_MASTER_DATA));
+
+                // If code defaults changed (or first run), auto-sync master lists without touching daily records
+                if (storedSig !== currentSig || !storedMaster) {
+                    masterData = getCodeDefaults();
                     saveMasterData();
+                    localStorage.setItem(STORAGE_KEY_CODE_SIG, currentSig);
+                } else {
+                    masterData = JSON.parse(storedMaster);
+                    masterData.lines = Array.isArray(masterData.lines) ? masterData.lines : [...DEFAULT_LINES];
+                    masterData.vehicles = Array.isArray(masterData.vehicles) ? masterData.vehicles : [...DEFAULT_VEHICLES];
+                    masterData.drivers = Array.isArray(masterData.drivers) ? masterData.drivers : [...DEFAULT_DRIVERS];
                 }
             } catch (e) {
                 console.error('Error loading master data:', e);
-                masterData = JSON.parse(JSON.stringify(DEFAULT_MASTER_DATA));
+                masterData = getCodeDefaults();
             }
 
             try {
@@ -592,222 +618,17 @@
             }
         }
 
-        function saveMasterData() {
-            try {
-                localStorage.setItem(STORAGE_KEY_MASTER, JSON.stringify(masterData));
-            } catch (e) {
-                showToast('பட்டியலைச் சேமிப்பதில் பிழை!', true);
-            }
-        }
-
-        function saveRecords() {
-            try {
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecordsByDate));
-            } catch (e) {
-                showToast('பதிவைச் சேமிப்பதில் பிழை!', true);
-            }
-        }
-
-        // --- Confirm Modal Helpers ---
-        function openConfirmModal(message, onConfirm) {
-            document.getElementById('confirmMessage').textContent = message;
-            pendingDeleteAction = onConfirm;
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            const confirmBtn = document.getElementById('confirmDeleteBtn');
-            confirmBtn.onclick = () => {
-                const action = pendingDeleteAction;
-                closeConfirmModal();
-                if (typeof action === 'function') action();
-            };
-        }
-
-        function closeConfirmModal() {
-            pendingDeleteAction = null;
-            document.getElementById('confirmModal').classList.add('hidden');
-        }
-
-            // Reset form when switching dates so edits don't leak across dates
-            resetForm();
-            renderAll();
-        }
-
-        function changeDate(deltaDays) {
-            const [y, m, d] = currentDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            dt.setDate(dt.getDate() + deltaDays);
-            const offset = dt.getTimezoneOffset();
-            const localDt = new Date(dt.getTime() - (offset * 60 * 1000));
-            currentDate = localDt.toISOString().split('T')[0];
-            updateDateUI();
-        }
-
-        function onDateInputChange(val) {
-            if (val) {
-                currentDate = val;
-                updateDateUI();
-            }
-        }
-
-        function goToToday() {
-            currentDate = getTodayISO();
-            updateDateUI();
-            showToast('இன்றைய தேதிக்கு மாற்றப்பட்டது');
-        }
-
-        // --- Dropdown Population ---
-        function populateSelects(preserveValues = true) {
-            const lineSel = document.getElementById('lineSelect');
-            const vehSel = document.getElementById('vehicleSelect');
-            const drvSel = document.getElementById('driverSelect');
-            const filterLineSel = document.getElementById('filterLineSelect');
-
-            const prevLine = preserveValues ? lineSel.value : '';
-            const prevVeh = preserveValues ? vehSel.value : '';
-            const prevDrv = preserveValues ? drvSel.value : '';
-            const prevFilter = filterLineSel.value || 'ALL';
-
-            const buildOptions = (items, placeholder) => {
-                if (items.length === 0) {
-                    return `<option value="">-- பட்டியல் காலியாக உள்ளது --</option>`;
+        function resetMasterToCodeDefaults() {
+            openConfirmModal('லைன், வண்டி, டிரைவர் பட்டியல்களை கோடிங்கில் உள்ளபடி மீட்டமைக்க வேண்டுமா?', () => {
+                masterData = getCodeDefaults();
+                saveMasterData();
+                localStorage.setItem(STORAGE_KEY_CODE_SIG, computeCodeSignature());
+                editingMasterIndex = null;
+                populateSelects(false);
+                if (activeMasterTab !== 'sheets') {
+                    renderMasterItemsList();
                 }
-                return `<option value="">-- ${placeholder} --</option>` +
-                    items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
-            };
-
-            lineSel.innerHTML = buildOptions(masterData.lines, 'லைனைத் தேர்ந்தெடுக்கவும்');
-            vehSel.innerHTML = buildOptions(masterData.vehicles, 'வண்டியைத் தேர்ந்தெடுக்கவும்');
-            drvSel.innerHTML = buildOptions(masterData.drivers, 'டிரைவரைத் தேர்ந்தெடுக்கவும்');
-
-            filterLineSel.innerHTML = `<option value="ALL">அனைத்து லைன்களும்</option>` +
-                masterData.lines.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
-
-            if (preserveValues) {
-                if (masterData.lines.includes(prevLine)) lineSel.value = prevLine;
-                if (masterData.vehicles.includes(prevVeh)) vehSel.value = prevVeh;
-                if (masterData.drivers.includes(prevDrv)) drvSel.value = prevDrv;
-                filterLineSel.value = (prevFilter === 'ALL' || masterData.lines.includes(prevFilter)) ? prevFilter : 'ALL';
-            }
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        // --- Form Handling ---
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            const line = document.getElementById('lineSelect').value.trim();
-            const vehicle = document.getElementById('vehicleSelect').value.trim();
-            const driver = document.getElementById('driverSelect').value.trim();
-            const count = parseInt(document.getElementById('countInput').value, 10);
-            const notes = document.getElementById('notesInput').value.trim();
-            const editId = document.getElementById('editRecordId').value;
-
-            if (!line || !vehicle || !driver || isNaN(count) || count <= 0) {
-                showToast('அனைத்து கட்டாய விவரங்களையும் நிரப்பவும்', true);
-                return;
-            }
-
-            if (!allRecordsByDate[currentDate]) {
-                allRecordsByDate[currentDate] = [];
-            }
-
-            if (editId) {
-                // Update existing record
-                const idx = allRecordsByDate[currentDate].findIndex(r => r.id === editId);
-                if (idx !== -1) {
-                    const updatedRecord = {
-                        ...allRecordsByDate[currentDate][idx],
-                        line,
-                        vehicle,
-                        driver,
-                        count,
-                        notes
-                    };
-                    allRecordsByDate[currentDate][idx] = updatedRecord;
-                    showToast('பதிவு புதுப்பிக்கப்பட்டது!');
-                    autoSyncRecordToSheet({ ...updatedRecord, date: currentDate, action: 'edit' });
-                }
-            } else {
-                // Add new record
-                const newRecord = {
-                    id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-                    line,
-                    vehicle,
-                    driver,
-                    count,
-                    notes,
-                    time: getCurrentTimeString()
-                };
-                allRecordsByDate[currentDate].unshift(newRecord);
-                showToast('புதிய பதிவு சேமிக்கப்பட்டது!');
-                autoSyncRecordToSheet({ ...newRecord, date: currentDate, action: 'add' });
-            }
-
-            saveRecords();
-            resetForm();
-            renderAll();
-        }
-
-        function resetForm() {
-            document.getElementById('entryForm').reset();
-            document.getElementById('editRecordId').value = '';
-            document.getElementById('formTitle').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> புதிய பதிவு சேர்க்க`;
-            document.getElementById('submitBtn').innerHTML = `<i data-lucide="save" class="w-5 h-5"></i> <span>சேமி</span>`;
-            document.getElementById('cancelEditBtn').classList.add('hidden');
-            lucide.createIcons();
-        }
-
-        function editRecord(id) {
-            const list = allRecordsByDate[currentDate] || [];
-            const rec = list.find(r => r.id === id);
-            if (!rec) return;
-
-            // Ensure old deleted master values remain selectable temporarily while editing
-            const ensureOption = (selectId, value) => {
-                const sel = document.getElementById(selectId);
-                if (![...sel.options].some(o => o.value === value)) {
-                    const opt = document.createElement('option');
-                    opt.value = value;
-                    opt.textContent = value;
-                    sel.appendChild(opt);
-                }
-                sel.value = value;
-            };
-
-            ensureOption('lineSelect', rec.line);
-            ensureOption('vehicleSelect', rec.vehicle);
-            ensureOption('driverSelect', rec.driver);
-            document.getElementById('countInput').value = rec.count;
-            document.getElementById('notesInput').value = rec.notes || '';
-            document.getElementById('editRecordId').value = rec.id;
-
-            document.getElementById('formTitle').innerHTML = `<i data-lucide="edit-3" class="w-4 h-4"></i> பதிவைத் திருத்து`;
-            document.getElementById('submitBtn').innerHTML = `<i data-lucide="check" class="w-5 h-5"></i> <span>புதுப்பி</span>`;
-            document.getElementById('cancelEditBtn').classList.remove('hidden');
-            lucide.createIcons();
-
-            document.getElementById('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function requestDeleteRecord(id) {
-            openConfirmModal('இந்த தேங்காய் பதிவை நீக்க வேண்டுமா?', () => {
-                if (allRecordsByDate[currentDate]) {
-                    const recToDelete = allRecordsByDate[currentDate].find(r => r.id === id);
-                    allRecordsByDate[currentDate] = allRecordsByDate[currentDate].filter(r => r.id !== id);
-                    saveRecords();
-                    renderAll();
-                    showToast('பதிவு நீக்கப்பட்டது');
-                    if (recToDelete) {
-                        autoSyncRecordToSheet({ ...recToDelete, date: currentDate, action: 'delete' });
-                    }
-                }
+                showToast('கோடிங் பட்டியலுக்கு மீட்டமைக்கப்பட்டது!');
             });
         }
 
